@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>家庭健康档案</title>
+<style>
+  :root {
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --primary-soft: #e6f6f4;
+    --bg: #f2f7f6;
+    --card: #ffffff;
+    --text: #1c2b29;
+    --muted: #6b807c;
+    --border: #e1ece9;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --radius: 14px;
+    --shadow: 0 4px 18px rgba(15, 118, 110, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 26px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    color: #fff; font-size: 20px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(13, 148, 136, 0.28);
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .btn {
+    border: 1px solid transparent; border-radius: 10px;
+    padding: 8px 16px; font-size: 14px; font-weight: 500;
+    background: var(--primary); color: #fff;
+    transition: all .15s ease;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn.ghost { background: #fff; color: var(--primary-dark); border-color: var(--border); }
+  .btn.ghost:hover { background: var(--primary-soft); }
+  .btn.danger { background: #fff; color: var(--danger); border-color: #fecaca; }
+  .btn.danger:hover { background: var(--danger-soft); }
+  .btn.small { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  .layout {
+    max-width: 1280px;
+    margin: 16px auto;
+    padding: 0 22px;
+  }
+
+  .card.member-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .side-title {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    white-space: nowrap;
+  }
+  .member-list { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .member-item {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 12px 4px 5px; border: 1px solid var(--border);
+    border-radius: 99px; cursor: pointer; background: #fff;
+    transition: background .15s ease, border-color .15s ease;
+    max-width: 100%;
+  }
+  .member-item:hover { background: #f6fbfa; border-color: #99f6e4; }
+  .member-item.active { background: var(--primary-soft); border-color: #99f6e4; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, #5eead4, #0d9488);
+    color: #fff; font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar.big { width: 58px; height: 58px; font-size: 23px; }
+  .member-item .meta { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .member-item .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member-item .sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+  }
+
+  .profile-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .profile-left { display: flex; align-items: center; gap: 14px; }
+  .profile-name { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    display: inline-block; padding: 2px 9px; border-radius: 99px;
+    font-size: 12px; background: var(--primary-soft); color: var(--primary-dark);
+  }
+  .chip.gray { background: #f1f5f4; color: var(--muted); }
+  .stats { display: flex; gap: 26px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  .stat .value { font-size: 16px; font-weight: 600; }
+  .stat .value small { font-weight: 400; color: var(--muted); font-size: 12px; }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-head h2 { margin: 0; font-size: 16px; }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 18px; }
+  .info-item .k { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .info-item .v { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  .info-item .v.empty { color: #b3c2bf; }
+
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filter-bar select, .filter-bar input {
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
+    background: #fff; outline: none; color: var(--text);
+  }
+  .filter-bar input { flex: 1; min-width: 180px; }
+  .filter-bar select:focus, .filter-bar input:focus { border-color: var(--primary); }
+
+  .record-list { display: flex; flex-direction: column; gap: 14px; }
+  .record {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    background: #fcfefe;
+  }
+  .record-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .record-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .record-title { font-size: 15px; font-weight: 600; }
+  .record-date { font-size: 12px; color: var(--muted); }
+  .type-tag {
+    font-size: 12px; padding: 1px 8px; border-radius: 6px;
+    background: #eff6ff; color: #2563eb;
+  }
+  .visit-tag {
+    font-size: 12px; padding: 1px 8px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary-dark);
+  }
+  .record-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .record-body { margin-top: 10px; display: grid; gap: 6px; }
+  .record-field { font-size: 13px; }
+  .record-field b { font-weight: 600; color: #3c4f4c; }
+  .fee-line {
+    font-size: 13px; margin-top: 6px; padding: 8px 10px;
+    background: #f6fbfa; border: 1px dashed var(--border); border-radius: 8px;
+  }
+  .fee-line b { font-weight: 600; color: #3c4f4c; }
+  .att-cat {
+    font-size: 11px; padding: 1px 6px; border-radius: 5px;
+    background: var(--primary-soft); color: var(--primary-dark);
+  }
+  .att-cat-select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px;
+    font-size: 12px; background: #fff; color: var(--text); max-width: 132px;
+  }
+  .record-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .att {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; font-size: 12px; color: var(--primary-dark); text-decoration: none;
+  }
+  .att:hover { background: var(--primary-soft); }
+  .att button {
+    border: none; background: transparent; color: #94a3b8; font-size: 13px; padding: 0 0 0 2px;
+  }
+  .att button:hover { color: var(--danger); }
+  .attachment-groups { display: grid; gap: 8px; margin-top: 10px; }
+  .attachment-group {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: #f8fbfb; padding: 8px 10px;
+  }
+  .att-group-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .att-group-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .att-group-count {
+    font-size: 11px; color: var(--muted); background: #fff;
+    border: 1px solid var(--border); border-radius: 99px;
+    padding: 0 6px; line-height: 1.6;
+  }
+  .attachment-group-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .upload-label { display: inline-block; }
+
+  .empty-state {
+    background: var(--card); border: 1px dashed #cfe0dc; border-radius: var(--radius);
+    padding: 60px 20px; text-align: center; color: var(--muted);
+  }
+  .empty-state h3 { color: var(--text); margin: 0 0 6px; }
+  .pagination { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(15, 23, 22, 0.45);
+    display: none; align-items: flex-start; justify-content: center;
+    z-index: 50; padding: 40px 16px; overflow-y: auto;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 760px; background: #fff; border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.18); padding: 22px 24px;
+  }
+  .modal h3 { margin: 0 0 16px; font-size: 17px; }
+  .form-section-title {
+    font-size: 13px; font-weight: 600; color: var(--primary-dark);
+    margin: 18px 0 10px; padding-left: 8px; border-left: 3px solid var(--primary);
+  }
+  .form-section-title:first-of-type { margin-top: 0; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .form-grid.fee-grid { grid-template-columns: repeat(3, 1fr); }
+  .form-item { display: flex; flex-direction: column; gap: 5px; }
+  .form-item.full { grid-column: 1 / -1; }
+  .form-item label { font-size: 12px; color: var(--muted); }
+  .form-item label .req { color: var(--danger); }
+  .form-hint { font-size: 12px; color: var(--muted); }
+  .form-item input, .form-item select, .form-item textarea {
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
+    outline: none; background: #fff; width: 100%;
+  }
+  .form-item textarea { resize: vertical; min-height: 62px; }
+  .form-item input:focus, .form-item select:focus, .form-item textarea:focus { border-color: var(--primary); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px);
+    background: #16302c; color: #fff; padding: 10px 20px; border-radius: 10px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #b91c1c; }
+
+  /* 登录页 */
+  .login-view {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 18% 18%, #d9f5f0, transparent 45%),
+      radial-gradient(circle at 82% 82%, #e0f2fe, transparent 45%),
+      var(--bg);
+  }
+  .login-card {
+    width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--border);
+    border-radius: 18px; box-shadow: 0 18px 50px rgba(15, 118, 110, 0.12); padding: 30px 28px;
+  }
+  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .login-brand h2 { margin: 0 0 2px; font-size: 18px; }
+  .login-brand .sub { margin: 0; color: var(--muted); font-size: 12px; }
+  .login-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .login-field label { font-size: 12px; color: var(--muted); }
+  .login-field input {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    outline: none; font-size: 14px; width: 100%;
+  }
+  .login-field input:focus { border-color: var(--primary); }
+  .login-btn { width: 100%; padding: 10px 16px; margin-top: 4px; }
+  .login-error { min-height: 20px; font-size: 12px; color: var(--danger); margin-top: 10px; }
+
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topbar-user { font-size: 13px; color: var(--muted); }
+  .topbar-user b { color: var(--text); font-weight: 600; }
+
+  /* 账号管理弹窗 */
+  .modal.account-modal { max-width: 720px; }
+  .account-create {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px;
+    align-items: end; margin-bottom: 16px;
+  }
+  .account-list { display: flex; flex-direction: column; gap: 8px; }
+  .account-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    background: #fcfefe; flex-wrap: wrap;
+  }
+  .account-row .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .account-row .name { font-weight: 600; font-size: 14px; }
+  .account-row .meta { font-size: 12px; color: var(--muted); }
+  .status-chip {
+    font-size: 11px; padding: 1px 8px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary-dark); margin-left: 6px;
+    font-weight: 400;
+  }
+  .status-chip.disabled { background: #f1f5f4; color: var(--muted); }
+  .account-row .ops { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* 附件预览弹窗 */
+  .modal.preview-modal { max-width: 960px; padding: 18px 20px; }
+  .preview-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .preview-title { font-weight: 600; font-size: 15px; word-break: break-all; }
+  .preview-head .ops { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .preview-link {
+    font-size: 12px; color: var(--primary-dark); text-decoration: none;
+    padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  }
+  .preview-link:hover { background: var(--primary-soft); }
+  .preview-body {
+    background: #f6fbfa; border: 1px solid var(--border); border-radius: 12px;
+    min-height: 200px; max-height: 78vh; overflow: auto;
+    display: flex;
+  }
+  .preview-stage { position: relative; flex: none; margin: auto; }
+  .preview-stage img {
+    position: absolute; left: 50%; top: 50%;
+    max-width: none; max-height: none; display: block;
+    transition: transform .15s ease;
+  }
+  .preview-zoom-label {
+    font-size: 12px; color: var(--muted); min-width: 40px;
+    text-align: center; display: inline-block;
+  }
+  .preview-body iframe { width: 100%; height: 78vh; border: none; display: block; background: #fff; }
+  .preview-body .preview-tip { color: var(--muted); padding: 40px 20px; font-size: 13px; margin: auto; text-align: center; }
+  .modal.preview-modal.is-fullscreen {
+    position: fixed; inset: 0; margin: 0;
+    width: 100vw; height: 100vh; max-width: none;
+    border-radius: 0; padding: 16px 20px; z-index: 1001;
+    display: flex; flex-direction: column;
+  }
+  .modal.preview-modal.is-fullscreen .preview-body {
+    flex: 1; min-height: 0; max-height: none;
+  }
+  .modal.preview-modal.is-fullscreen .preview-body iframe { height: 100%; }
+
+  /* 删除成员确认弹窗 */
+  .modal.confirm-modal { max-width: 460px; }
+  .confirm-warn {
+    background: var(--danger-soft); border: 1px solid #fecaca; color: #991b1b;
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px;
+  }
+  .btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.danger-solid:hover { background: #b91c1c; }
+  .btn.danger-solid:disabled { background: #fca5a5; border-color: #fca5a5; opacity: .85; }
+
+  /* 体检记录模块 */
+  .main-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .main-tab {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 8px 16px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .main-tab:hover { border-color: var(--primary); color: var(--primary-dark); }
+  .main-tab.active { background: var(--primary-soft); color: var(--primary-dark); border-color: #99f6e4; }
+  .checkup-tabs { margin-bottom: 14px; }
+  .checkup-layout { display: grid; grid-template-columns: 252px 1fr; gap: 16px; align-items: start; }
+  .exam-list { display: flex; flex-direction: column; gap: 8px; max-height: 760px; overflow: auto; padding-right: 2px; }
+  .exam-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    cursor: pointer; background: #fcfefe; transition: border-color .15s, background .15s;
+  }
+  .exam-item:hover { border-color: var(--primary); }
+  .exam-item.active { border-color: var(--primary); background: var(--primary-soft); }
+  .exam-item .exam-date { font-weight: 600; font-size: 13px; color: var(--text); }
+  .exam-item .exam-name { font-size: 13px; margin-top: 3px; color: var(--text); }
+  .exam-item .exam-sub { font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-all; }
+  .exam-item .exam-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .mini-badge {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px;
+    background: #eef6f5; color: var(--muted);
+  }
+  .mini-badge.abnormal { background: var(--danger-soft); color: #b91c1c; font-weight: 600; }
+  .exam-detail {
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; min-width: 0;
+  }
+  .exam-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .exam-title { font-size: 16px; font-weight: 700; }
+  .exam-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.7; word-break: break-all; }
+  .exam-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .checkup-summary {
+    background: #f8fbfb; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.7;
+  }
+  .checkup-summary b { color: var(--primary-dark); }
+  .checkup-summary .summary-text { white-space: pre-wrap; color: var(--text); margin-top: 4px; }
+  .exam-attachments {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+  }
+  .exam-attachments .att-title { font-size: 12px; color: var(--muted); }
+  .result-toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: 14px 0 10px;
+  }
+  .result-toolbar select, .result-toolbar input[type="text"], .result-toolbar input:not([type]) {
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; background: #fff;
+  }
+  .result-toolbar .checkup-check { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text); cursor: pointer; }
+  .result-toolbar .filter-count { font-size: 12px; color: var(--muted); margin-left: 2px; }
+  .result-toolbar .push-right { margin-left: auto; }
+  .result-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .result-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+  .result-table th {
+    text-align: left; font-size: 12px; color: var(--muted); font-weight: 600;
+    background: #f8fbfb; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .result-table td { padding: 9px 10px; border-bottom: 1px solid #eef3f2; vertical-align: top; }
+  .result-table tr:last-child td { border-bottom: none; }
+  .result-table .ind-name { font-weight: 600; color: var(--text); }
+  .result-table .ind-code { font-size: 11px; color: var(--muted); margin-top: 2px; word-break: break-all; }
+  .result-table .value-cell { font-weight: 600; white-space: nowrap; }
+  .result-table .unit { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 2px; }
+  .result-table .ref-cell { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .result-table .desc-cell { max-width: 340px; }
+  .result-table .desc-text {
+    font-size: 12px; color: #4b5563; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .result-table .ops-cell { white-space: nowrap; }
+  .result-table .ops-cell .btn { margin: 0 3px 3px 0; }
+  .muted-text { color: var(--muted); font-size: 12px; }
+  .flag-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .flag-badge.flag-normal { background: #ecfdf5; color: #047857; }
+  .flag-badge.flag-high, .flag-badge.flag-abnormal { background: var(--danger-soft); color: #b91c1c; }
+  .flag-badge.flag-low { background: #eff6ff; color: #1d4ed8; }
+  .flag-badge.flag-unknown { background: #f3f4f6; color: #6b7280; }
+  .empty-cell { text-align: center; color: var(--muted); padding: 26px 12px !important; }
+  .trend-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .trend-toolbar label { font-size: 13px; color: var(--muted); }
+  .trend-toolbar select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px;
+    background: #fff; min-width: 260px; max-width: 100%;
+  }
+  .trend-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; }
+  .trend-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .trend-name { font-size: 16px; font-weight: 700; }
+  .trend-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .trend-desc {
+    background: #f8fbfb; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin: 12px 0; font-size: 13px; line-height: 1.7;
+  }
+  .trend-desc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .trend-desc-head b { color: var(--primary-dark); }
+  .trend-desc .desc-text { color: var(--text); white-space: pre-wrap; }
+  .trend-chart {
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px;
+    margin-bottom: 14px; background: #fcfefe; overflow-x: auto;
+  }
+  .trend-chart svg { display: block; width: 100%; height: auto; min-width: 480px; }
+  .trend-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin: 2px 0 8px 6px; }
+  .trend-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .trend-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .modal.checkup-modal, .modal.result-modal { max-width: 760px; }
+  .modal-actions .btn.danger { margin-right: auto; }
+
+  @media (max-width: 860px) {
+    .layout { padding: 0 14px; }
+    .card.member-bar { align-items: flex-start; }
+    .member-bar .side-title { padding-top: 5px; }
+    .member-list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .member-item { flex: none; }
+    .form-grid, .form-grid.fee-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 12px 16px; }
+    .brand p { display: none; }
+    .account-create { grid-template-columns: 1fr; }
+    .checkup-layout { grid-template-columns: 1fr; }
+    .exam-list { flex-direction: row; overflow-x: auto; max-height: none; }
+    .exam-item { min-width: 190px; }
+    .result-toolbar .push-right { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <!-- 登录页 -->
+  <div class="login-view" id="loginView" style="display:none">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo">福</div>
+        <div>
+          <h2>家庭健康档案</h2>
+          <p class="sub">请登录后查看家庭健康档案</p>
+        </div>
+      </div>
+      <form onsubmit="submitLogin(event)">
+        <div class="login-field">
+          <label for="loginUsername">用户名</label>
+          <input id="loginUsername" autocomplete="username" maxlength="50" placeholder="请输入用户名" />
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">密码</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" maxlength="72" placeholder="请输入密码" />
+        </div>
+        <button type="submit" class="btn login-btn" id="loginBtn">登录</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="appRoot" style="display:none">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">福</div>
+      <div>
+        <h1>家庭健康档案</h1>
+        <p>本地存储 · 一份档案守护全家健康</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="topbar-user">当前账号：<b id="currentAccountName"></b></span>
+      <button class="btn ghost small" onclick="openAccountModal()">账号管理</button>
+      <button class="btn ghost small" onclick="logout()">退出登录</button>
+      <button class="btn" onclick="openMemberModal()">＋ 添加成员</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card member-bar">
+      <div class="side-title">家庭成员 <span id="memberCount"></span></div>
+      <div class="member-list" id="memberList"></div>
+    </section>
+
+    <main class="main">
+      <div class="empty-state" id="emptyState" style="display:none">
+        <h3>还没有成员档案</h3>
+        <p>点击右上角「添加成员」，为自己或家人建立第一份健康档案。</p>
+      </div>
+
+      <div id="content" style="display:none">
+        <div class="main-tabs">
+          <button type="button" class="main-tab active" id="mainTabBasic" onclick="switchMainTab('basic')">基本信息</button>
+          <button type="button" class="main-tab" id="mainTabRecords" onclick="switchMainTab('records')">病历记录</button>
+          <button type="button" class="main-tab" id="mainTabCheckups" onclick="switchMainTab('checkups')">体检记录</button>
+        </div>
+
+        <section class="card" id="basicSection">
+          <div class="profile-head">
+            <div class="profile-left">
+              <div class="avatar big" id="profileAvatar"></div>
+              <div>
+                <h2 class="profile-name" id="profileName"></h2>
+                <div class="chips" id="profileChips"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn ghost small" onclick="openMemberModal(currentSummary)">编辑资料</button>
+              <button class="btn danger small" onclick="openDeleteMemberModal()">删除成员</button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="label">病历记录</div><div class="value" id="statCount">-</div></div>
+            <div class="stat"><div class="label">最近就诊</div><div class="value" id="statLatest">-</div></div>
+            <div class="stat"><div class="label">年龄</div><div class="value" id="statAge">-</div></div>
+            <div class="stat"><div class="label">BMI</div><div class="value" id="statBMI">-</div></div>
+          </div>
+          <div class="section-head" style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);"><h2>基本信息</h2></div>
+          <div class="info-grid" id="infoGrid"></div>
+        </section>
+
+        <section class="card" id="recordsSection" style="display:none">
+          <div class="section-head">
+            <h2>病历记录</h2>
+            <button class="btn small" onclick="openRecordModal()">＋ 添加病历</button>
+          </div>
+          <div class="filter-bar">
+            <select id="filterType" onchange="resetPageAndLoad()">
+              <option value="">全部类型</option>
+              <option value="outpatient">门诊病历</option>
+              <option value="emergency">急诊病历</option>
+              <option value="inpatient">住院病历</option>
+              <option value="checkup">体检报告</option>
+              <option value="lab">检查检验报告</option>
+              <option value="prescription">处方用药</option>
+              <option value="surgery">手术记录</option>
+              <option value="vaccine">疫苗接种</option>
+              <option value="other">其他</option>
+            </select>
+            <input id="filterKeyword" placeholder="搜索标题 / 医院 / 诊断 / 主诉" onkeydown="if(event.key==='Enter') resetPageAndLoad()" />
+            <button class="btn ghost small" onclick="resetPageAndLoad()">搜索</button>
+          </div>
+          <div class="record-list" id="recordList"></div>
+          <div class="pagination" id="pagination"></div>
+        </section>
+
+        <section class="card" id="checkupsSection" style="display:none">
+          <div class="section-head">
+            <h2>体检记录</h2>
+            <button class="btn small" onclick="openCheckupModal()">＋ 新增体检</button>
+          </div>
+          <div class="main-tabs checkup-tabs" id="checkupSubTabs">
+            <button type="button" class="main-tab active" id="checkupTabExams" onclick="switchCheckupTab('exams')">体检明细</button>
+            <button type="button" class="main-tab" id="checkupTabAbnormal" onclick="switchCheckupTab('abnormal')">异常指标</button>
+            <button type="button" class="main-tab" id="checkupTabTrend" onclick="switchCheckupTab('trend')">历史对比</button>
+          </div>
+
+          <div id="checkupExamsPanel">
+            <div class="checkup-layout">
+              <div class="exam-list" id="checkupList"></div>
+              <div class="exam-detail" id="checkupDetail">
+                <div class="empty-state" style="padding:30px 12px">请选择左侧体检记录查看指标明细。</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="checkupAbnormalPanel" style="display:none">
+            <div class="result-toolbar">
+              <select id="abnormalCategoryFilter" onchange="resetAbnormalAndLoad()">
+                <option value="">全部分类</option>
+                <option value="general">一般检查</option>
+                <option value="blood_routine">血常规</option>
+                <option value="biochemistry">生化检验</option>
+                <option value="urinalysis">尿常规</option>
+                <option value="tumor_marker">肿瘤标志物</option>
+                <option value="imaging">影像检查</option>
+                <option value="cardio">心电图</option>
+                <option value="clinical">临床检查</option>
+                <option value="other">其他</option>
+              </select>
+              <select id="abnormalExamFilter" onchange="resetAbnormalAndLoad()">
+                <option value="">全部体检</option>
+              </select>
+              <input id="abnormalKeyword" placeholder="搜索指标 / 结果 / 说明" onkeydown="if(event.key==='Enter') resetAbnormalAndLoad()" />
+              <button class="btn ghost small" onclick="resetAbnormalAndLoad()">搜索</button>
+              <button class="btn ghost small" onclick="resetAbnormalFilters()">重置</button>
+              <span class="filter-count" id="abnormalCount"></span>
+            </div>
+            <div class="result-table-wrap">
+              <table class="result-table" id="abnormalResults"></table>
+            </div>
+            <div class="pagination" id="abnormalPagination"></div>
+          </div>
+
+          <div id="checkupTrendPanel" style="display:none">
+            <div class="trend-toolbar">
+              <label for="trendIndicatorSelect">选择指标</label>
+              <select id="trendIndicatorSelect" onchange="onTrendIndicatorChange()"></select>
+            </div>
+            <div id="trendContent">
+              <div class="empty-state" style="padding:30px 12px">该成员暂无可对比的体检指标。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  </div>
+
+  <!-- 成员表单弹窗 -->
+  <div class="modal-mask" id="memberModal">
+    <div class="modal">
+      <h3 id="memberModalTitle">添加成员</h3>
+      <form id="memberForm" onsubmit="submitMember(event)">
+        <input type="hidden" id="mId" />
+        <div class="form-grid">
+          <div class="form-item"><label>姓名 <span class="req">*</span></label><input id="mName" required maxlength="50" placeholder="如：张建国" /></div>
+          <div class="form-item"><label>与本人关系 <span class="req">*</span></label>
+            <select id="mRelation" required>
+              <option value="self">本人</option>
+              <option value="spouse">配偶</option>
+              <option value="parent">父母</option>
+              <option value="child">子女</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>性别</label>
+            <select id="mGender">
+              <option value="unknown">未知</option>
+              <option value="male">男</option>
+              <option value="female">女</option>
+            </select>
+          </div>
+          <div class="form-item"><label>出生日期</label><input id="mBirthDate" type="date" /></div>
+          <div class="form-item"><label>手机号</label><input id="mPhone" maxlength="20" placeholder="选填" /></div>
+          <div class="form-item"><label>血型</label>
+            <select id="mBloodType">
+              <option value="unknown">未知</option>
+              <option value="A">A 型</option>
+              <option value="B">B 型</option>
+              <option value="AB">AB 型</option>
+              <option value="O">O 型</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>身高（cm）</label><input id="mHeight" type="number" step="0.1" min="30" max="250" placeholder="如：172" /></div>
+          <div class="form-item"><label>体重（kg）</label><input id="mWeight" type="number" step="0.1" min="1" max="500" placeholder="如：70" /></div>
+          <div class="form-item full"><label>过敏史</label><textarea id="mAllergies" placeholder="如：青霉素过敏"></textarea></div>
+          <div class="form-item full"><label>慢性病史</label><textarea id="mChronic" placeholder="如：高血压 10 年"></textarea></div>
+          <div class="form-item full"><label>家族史</label><textarea id="mFamily" placeholder="如：父亲有糖尿病史"></textarea></div>
+          <div class="form-item full"><label>当前用药计划</label><textarea id="mMedications" placeholder="如：氨氯地平 5mg 每日一次"></textarea></div>
+          <div class="form-item full"><label>生活习惯</label><textarea id="mLifestyle" placeholder="如：不吸烟，偶尔饮酒，每周运动 3 次"></textarea></div>
+          <div class="form-item full"><label>备注</label><textarea id="mNotes"></textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal('memberModal')">取消</button>
+          <button type="submit" class="btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 病历表单弹窗 -->
+  <div class="modal-mask" id="recordModal">
+    <div class="modal">
+      <h3 id="recordModalTitle">添加病历</h3>
+      <form id="recordForm" onsubmit="submitRecord(event)">
+        <input type="hidden" id="rId" />
+        <div class="form-section-title">基础信息</div>
+        <div class="form-grid">
+          <div class="form-item"><label>病历类型 <span class="req">*</span></label>
+            <select id="rType" required>
+              <option value="outpatient">门诊病历</option>
+              <option value="emergency">急诊病历</option>
+              <option value="inpatient">住院病历</option>
+              <option value="checkup">体检报告</option>
+              <option value="lab">检查检验报告</option>
+              <option value="prescription">处方用药</option>
+              <option value="surgery">手术记录</option>
+              <option value="vaccine">疫苗接种</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>就诊类型</label>
+            <select id="rVisitType">
+              <option value="outpatient">门诊</option>
+              <option value="emergency">急诊</option>
+              <option value="inpatient">住院</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>就诊日期 <span class="req">*</span></label><input id="rVisitDate" type="date" required /></div>
+          <div class="form-item"><label>病历号 / 门诊号</label><input id="rRecordNo" maxlength="60" /></div>
+          <div class="form-item full"><label>标题 <span class="req">*</span></label><input id="rTitle" required maxlength="120" placeholder="如：高血压复诊" /></div>
+          <div class="form-item"><label>就诊医院 / 机构</label><input id="rHospital" maxlength="120" /></div>
+          <div class="form-item"><label>科室</label><input id="rDepartment" maxlength="60" /></div>
+          <div class="form-item"><label>医生</label><input id="rDoctor" maxlength="60" /></div>
+        </div>
+
+        <div class="form-section-title">病情记录</div>
+        <div class="form-grid">
+          <div class="form-item full"><label>主诉</label><textarea id="rComplaint"></textarea></div>
+          <div class="form-item full"><label>现病史</label><textarea id="rPresentIllness"></textarea></div>
+          <div class="form-item full"><label>既往史</label><textarea id="rPastHistory"></textarea></div>
+          <div class="form-item full"><label>过敏史</label><textarea id="rAllergyHistory"></textarea></div>
+          <div class="form-item full"><label>体格检查 / 专科检查</label><textarea id="rPhysicalExam"></textarea></div>
+          <div class="form-item full"><label>辅助检查</label><textarea id="rAuxiliaryExam"></textarea></div>
+          <div class="form-item full"><label>诊断</label><textarea id="rDiagnosis"></textarea></div>
+          <div class="form-item full"><label>治疗 / 处置</label><textarea id="rTreatment"></textarea></div>
+          <div class="form-item full"><label>医嘱</label><textarea id="rAdvice"></textarea></div>
+          <div class="form-item full"><label>治疗结果</label><textarea id="rTreatmentResult"></textarea></div>
+          <div class="form-item full"><label>备注</label><textarea id="rNotes"></textarea></div>
+        </div>
+
+        <div class="form-section-title">费用信息（选填）</div>
+        <div class="form-grid fee-grid">
+          <div class="form-item"><label>医疗总费用（元）</label><input id="rTotalAmount" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+          <div class="form-item"><label>医保统筹支出（元）</label><input id="rInsurancePayment" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+          <div class="form-item"><label>个人账户支出（元）</label><input id="rPersonalAccount" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+          <div class="form-item"><label>个人现金支出（元）</label><input id="rCashPayment" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+          <div class="form-item"><label>个人自费（元）</label><input id="rSelfExpense" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+          <div class="form-item"><label>个人自付（元）</label><input id="rSelfPay" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+        </div>
+
+        <div class="form-section-title">附件上传（选填）</div>
+        <div class="form-grid">
+          <div class="form-item"><label>附件分类</label>
+            <select id="rAttCategory">
+              <option value="medical_record">病历</option>
+              <option value="invoice">发票</option>
+              <option value="fee_list">费用清单</option>
+              <option value="report">检查检验报告</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>选择文件</label><input id="rAttFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" /></div>
+          <div class="form-item full"><div class="form-hint">保存后自动上传所选附件（jpg/jpeg/png/webp/pdf，单次最多 10 个）。</div></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal('recordModal')">取消</button>
+          <button type="submit" class="btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 账号管理弹窗 -->
+  <div class="modal-mask" id="accountModal">
+    <div class="modal account-modal">
+      <h3>账号管理</h3>
+      <form class="account-create" onsubmit="submitCreateAccount(event)">
+        <div class="form-item"><label>用户名</label><input id="newAccountUsername" maxlength="50" placeholder="3-50 位字母、数字或 _ . -" /></div>
+        <div class="form-item"><label>初始密码</label><input id="newAccountPassword" type="password" maxlength="72" placeholder="6-72 位" /></div>
+        <button type="submit" class="btn">创建账号</button>
+      </form>
+      <div class="account-list" id="accountList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" onclick="closeModal('accountModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 附件预览弹窗 -->
+  <div class="modal-mask" id="previewModal">
+    <div class="modal preview-modal">
+      <div class="preview-head">
+        <div class="preview-title" id="previewTitle"></div>
+        <div class="ops">
+          <button type="button" class="btn ghost small" id="previewZoomOut" style="display:none" onclick="zoomPreviewImage(1 / 1.25)">－ 缩小</button>
+          <span class="preview-zoom-label" id="previewZoomLabel" style="display:none">100%</span>
+          <button type="button" class="btn ghost small" id="previewZoomIn" style="display:none" onclick="zoomPreviewImage(1.25)">＋ 放大</button>
+          <button type="button" class="btn ghost small" id="previewRotateLeft" style="display:none" onclick="rotatePreviewImage(-90)">↺ 左旋</button>
+          <button type="button" class="btn ghost small" id="previewRotateRight" style="display:none" onclick="rotatePreviewImage(90)">↻ 右旋</button>
+          <button type="button" class="btn ghost small" id="previewFullscreen" style="display:none" onclick="togglePreviewFullscreen()">全屏</button>
+          <a class="preview-link" id="previewOpenNew" target="_blank" rel="noopener">新标签打开</a>
+          <a class="preview-link" id="previewDownload">下载</a>
+          <button type="button" class="btn ghost small" onclick="closeModal('previewModal')">关闭</button>
+        </div>
+      </div>
+      <div class="preview-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <!-- 删除成员确认弹窗 -->
+  <div class="modal-mask" id="deleteMemberModal">
+    <div class="modal confirm-modal">
+      <h3>删除成员</h3>
+      <div class="confirm-warn" id="deleteMemberWarn"></div>
+      <div class="form-item">
+        <label>请输入成员姓名「<span id="deleteMemberNameTip"></span>」以确认删除</label>
+        <input id="deleteConfirmInput" autocomplete="off" oninput="onDeleteConfirmInput()" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" onclick="closeModal('deleteMemberModal')">取消</button>
+        <button type="button" class="btn danger-solid" id="deleteConfirmBtn" disabled onclick="confirmDeleteMember()">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 体检记录弹窗 -->
+  <div class="modal-mask" id="checkupModal">
+    <div class="modal checkup-modal">
+      <h3 id="checkupModalTitle">新增体检</h3>
+      <form id="checkupForm" onsubmit="submitCheckup(event)">
+        <input type="hidden" id="cId" />
+        <div class="form-grid">
+          <div class="form-item"><label>体检日期 <span class="req">*</span></label><input id="cExamDate" type="date" required /></div>
+          <div class="form-item"><label>标题</label><input id="cTitle" maxlength="120" placeholder="留空默认「年份年健康体检」" /></div>
+          <div class="form-item"><label>体检机构</label><input id="cInstitution" maxlength="120" placeholder="如：示例体检中心" /></div>
+          <div class="form-item"><label>报告编号 / 体检号</label><input id="cReportNo" maxlength="80" /></div>
+          <div class="form-item full"><label>体检结论 / 重要异常结果</label><textarea id="cSummary" rows="4"></textarea></div>
+          <div class="form-item full"><label>建议 / 分析说明</label><textarea id="cAdvice" rows="4"></textarea></div>
+          <div class="form-item full"><label>备注</label><textarea id="cNotes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal('checkupModal')">取消</button>
+          <button type="submit" class="btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 体检指标结果弹窗 -->
+  <div class="modal-mask" id="resultModal">
+    <div class="modal result-modal">
+      <h3 id="resultModalTitle">添加指标结果</h3>
+      <form id="resultForm" onsubmit="submitResult(event)">
+        <input type="hidden" id="resId" />
+        <div class="form-grid">
+          <div class="form-item">
+            <label>指标名称 <span class="req">*</span></label>
+            <input id="resName" list="indicatorOptions" maxlength="100" required placeholder="输入或选择指标" oninput="onResultNameInput()" />
+            <datalist id="indicatorOptions"></datalist>
+          </div>
+          <div class="form-item"><label>指标编码（选填）</label><input id="resCode" maxlength="80" placeholder="留空按名称复用或自动生成" /></div>
+          <div class="form-item"><label>分类</label>
+            <select id="resCategory">
+              <option value="general">一般检查</option>
+              <option value="blood_routine">血常规</option>
+              <option value="biochemistry">生化检验</option>
+              <option value="urinalysis">尿常规</option>
+              <option value="tumor_marker">肿瘤标志物</option>
+              <option value="imaging">影像检查</option>
+              <option value="cardio">心电图</option>
+              <option value="clinical">临床检查</option>
+              <option value="other" selected>其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>结果 <span class="req">*</span></label><input id="resValue" maxlength="120" required placeholder="如：3.48、阴性、未见明显异常" /></div>
+          <div class="form-item"><label>单位</label><input id="resUnit" maxlength="30" placeholder="如：mmol/L" /></div>
+          <div class="form-item"><label>参考区间</label><input id="resRef" maxlength="100" placeholder="如：0—3.37、< 5.2" /></div>
+          <div class="form-item"><label>异常状态</label>
+            <select id="resFlag">
+              <option value="">自动判定</option>
+              <option value="normal">正常</option>
+              <option value="high">偏高</option>
+              <option value="low">偏低</option>
+              <option value="abnormal">异常</option>
+              <option value="unknown">未判定</option>
+            </select>
+          </div>
+          <div class="form-item"><label>异常描述</label><input id="resAbnormality" maxlength="120" placeholder="如：增高、阳性" /></div>
+          <div class="form-item full"><label>相关说明</label><textarea id="resDesc" rows="3" placeholder="留空则展示指标字典中的相关说明"></textarea></div>
+          <div class="form-item full"><label>备注</label><textarea id="resNotes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal('resultModal')">取消</button>
+          <button type="submit" class="btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const state = {
+    account: null,
+    members: [],
+    currentId: null,
+    summary: null,
+    records: [],
+    page: 1,
+    pageSize: 10,
+    total: 0,
+    deleteTarget: null,
+    previewRotation: 0,
+    previewZoom: 1,
+    previewIsImage: false,
+    previewIsFullscreen: false,
+    previewFallbackFullscreen: false,
+    mainTab: 'basic',
+    checkupTab: 'exams',
+    checkups: [],
+    currentExamId: null,
+    currentExam: null,
+    checkupFilter: { abnormal: false, category: '', keyword: '' },
+    memberIndicators: [],
+    allIndicators: [],
+    abnormalResults: [],
+    abnormalTotal: 0,
+    abnormalPage: 1,
+    abnormalPageSize: 100,
+    abnormalFilter: { category: '', keyword: '', exam_id: '' },
+    trendIndicatorId: null,
+    trendData: null,
+    editingResultId: null,
+  };
+  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+  function escapeHtml(v) {
+    if (v === null || v === undefined) return '';
+    return String(v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toast(message, isError) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { el.className = 'toast'; }, 2400);
+  }
+
+  async function api(method, url, body, options) {
+    const opts = { method, headers: {} };
+    if (body !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch(url, opts);
+    let json = null;
+    try { json = await res.json(); } catch (e) { /* ignore */ }
+    if (res.status === 401 && !(options && options.allowUnauthorized)) {
+      showLogin();
+      throw new Error((json && json.message) || '未登录或登录已过期');
+    }
+    if (!res.ok || !json || json.code !== 0) {
+      throw new Error((json && json.message) || ('请求失败（' + res.status + '）'));
+    }
+    return json.data;
+  }
+
+  // ---------- 登录与账号 ----------
+  function showLogin() {
+    state.account = null;
+    state.members = [];
+    state.currentId = null;
+    state.summary = null;
+    state.records = [];
+    state.mainTab = 'basic';
+    resetCheckupState();
+    document.getElementById('currentAccountName').textContent = '';
+    document.getElementById('appRoot').style.display = 'none';
+    document.getElementById('loginView').style.display = 'flex';
+    document.querySelectorAll('.modal-mask.show').forEach(m => closeModal(m.id));
+    document.getElementById('loginError').textContent = '';
+  }
+
+  async function enterApp() {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appRoot').style.display = 'block';
+    document.getElementById('currentAccountName').textContent = state.account ? state.account.username : '';
+    await loadMembers();
+  }
+
+  async function initApp() {
+    try {
+      state.account = await api('GET', '/api/v1/auth/me', undefined, { allowUnauthorized: true });
+    } catch (e) {
+      showLogin();
+      return;
+    }
+    await enterApp();
+  }
+
+  async function submitLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('loginError');
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    errEl.textContent = '';
+    if (!username || !password) {
+      errEl.textContent = '请输入用户名和密码';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '登录中...';
+    try {
+      const data = await api('POST', '/api/v1/auth/login', { username, password }, { allowUnauthorized: true });
+      state.account = data.account;
+      document.getElementById('loginPassword').value = '';
+      await enterApp();
+    } catch (err) {
+      errEl.textContent = err.message || '登录失败';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登录';
+    }
+  }
+
+  async function logout() {
+    try {
+      await api('POST', '/api/v1/auth/logout', undefined, { allowUnauthorized: true });
+    } catch (e) { /* 忽略登出异常，直接回到登录页 */ }
+    showLogin();
+    toast('已退出登录');
+  }
+
+  function formatTimeText(t) {
+    if (!t) return '从未登录';
+    return String(t).replace('T', ' ').slice(0, 19);
+  }
+
+  async function openAccountModal() {
+    document.getElementById('newAccountUsername').value = '';
+    document.getElementById('newAccountPassword').value = '';
+    document.getElementById('accountModal').classList.add('show');
+    await loadAccounts();
+  }
+
+  async function loadAccounts() {
+    try {
+      const list = await api('GET', '/api/v1/accounts');
+      renderAccounts(list || []);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function renderAccounts(list) {
+    const box = document.getElementById('accountList');
+    if (!list.length) {
+      box.innerHTML = '<div class="empty-state" style="padding:24px 12px">暂无账号</div>';
+      return;
+    }
+    const currentId = state.account ? state.account.id : null;
+    box.innerHTML = list.map(a => {
+      const isSelf = a.id === currentId;
+      const disabled = a.status === 'disabled';
+      const statusChip = '<span class="status-chip' + (disabled ? ' disabled' : '') + '">' + escapeHtml(a.status_text || a.status) + '</span>';
+      const ops = [];
+      if (!isSelf) {
+        const nextStatus = disabled ? 'active' : 'disabled';
+        ops.push('<button class="btn ghost small" onclick="toggleAccountStatus(' + a.id + ',\'' + nextStatus + '\')">' + (disabled ? '启用' : '禁用') + '</button>');
+        ops.push('<button class="btn danger small" onclick="deleteAccount(' + a.id + ')">删除</button>');
+      }
+      ops.push('<button class="btn ghost small" onclick="resetAccountPassword(' + a.id + ')">重置密码</button>');
+      return '<div class="account-row">' +
+        '<div class="info"><div class="name">' + escapeHtml(a.username) + statusChip +
+          (isSelf ? '<span class="status-chip">当前登录</span>' : '') + '</div>' +
+        '<div class="meta">最近登录：' + escapeHtml(formatTimeText(a.last_login_at)) +
+          ' · 创建于 ' + escapeHtml(formatTimeText(a.created_at)) + '</div></div>' +
+        '<div class="ops">' + ops.join('') + '</div></div>';
+    }).join('');
+  }
+
+  async function submitCreateAccount(e) {
+    e.preventDefault();
+    const username = document.getElementById('newAccountUsername').value.trim();
+    const password = document.getElementById('newAccountPassword').value;
+    if (!username || !password) {
+      toast('请填写用户名和初始密码', true);
+      return;
+    }
+    try {
+      await api('POST', '/api/v1/accounts', { username, password });
+      document.getElementById('newAccountUsername').value = '';
+      document.getElementById('newAccountPassword').value = '';
+      toast('账号已创建');
+      await loadAccounts();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  async function toggleAccountStatus(id, nextStatus) {
+    try {
+      await api('PUT', '/api/v1/accounts/' + id, { status: nextStatus });
+      toast(nextStatus === 'disabled' ? '账号已禁用' : '账号已启用');
+      await loadAccounts();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function resetAccountPassword(id) {
+    const pwd = prompt('请输入新密码（6-72 位）');
+    if (pwd === null) return;
+    if (pwd.length < 6 || pwd.length > 72) {
+      toast('密码长度需为 6-72 个字符', true);
+      return;
+    }
+    try {
+      await api('PUT', '/api/v1/accounts/' + id, { password: pwd });
+      toast('密码已重置');
+      await loadAccounts();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function deleteAccount(id) {
+    if (!confirm('确定删除该账号吗？删除后该账号将无法登录。')) return;
+    try {
+      await api('DELETE', '/api/v1/accounts/' + id);
+      toast('账号已删除');
+      await loadAccounts();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function yearToday() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  // ---------- 成员 ----------
+  async function loadMembers(selectId) {
+    try {
+      state.members = await api('GET', '/api/v1/members');
+    } catch (e) {
+      toast(e.message, true);
+      return;
+    }
+    renderMemberList();
+    if (state.members.length === 0) {
+      state.currentId = null;
+      state.summary = null;
+      document.getElementById('emptyState').style.display = 'block';
+      document.getElementById('content').style.display = 'none';
+      document.getElementById('memberCount').textContent = '';
+      return;
+    }
+    const exists = state.members.some(m => m.id === selectId);
+    const targetId = exists ? selectId : (state.members.some(m => m.id === state.currentId) ? state.currentId : state.members[0].id);
+    await selectMember(targetId);
+  }
+
+  function renderMemberList() {
+    const box = document.getElementById('memberList');
+    document.getElementById('memberCount').textContent = state.members.length ? '(' + state.members.length + ')' : '';
+    box.innerHTML = state.members.map(m => {
+      const active = m.id === state.currentId ? ' active' : '';
+      const subParts = [];
+      if (m.gender_text) subParts.push(m.gender_text);
+      if (m.age !== null && m.age !== undefined) subParts.push(m.age + '岁');
+      return '<div class="member-item' + active + '" onclick="selectMember(' + m.id + ')">' +
+        '<div class="avatar">' + escapeHtml((m.name || '?').slice(0, 1)) + '</div>' +
+        '<div class="meta"><div class="name">' + escapeHtml(m.name) + '</div>' +
+        '<div class="sub">' + escapeHtml(m.relation_text) + (subParts.length ? ' · ' + escapeHtml(subParts.join(' · ')) : '') + '</div></div></div>';
+    }).join('');
+  }
+
+  async function selectMember(id) {
+    state.currentId = id;
+    state.page = 1;
+    document.getElementById('filterType').value = '';
+    document.getElementById('filterKeyword').value = '';
+    resetCheckupState();
+    applyMainTabUI();
+    renderMemberList();
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    try {
+      state.summary = await api('GET', '/api/v1/members/' + id + '/summary');
+      renderSummary();
+      if (state.mainTab === 'checkups') {
+        await loadCheckups();
+      } else if (state.mainTab === 'records') {
+        await loadRecords();
+      }
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function renderSummary() {
+    const s = state.summary;
+    if (!s) return;
+    document.getElementById('profileAvatar').textContent = (s.name || '?').slice(0, 1);
+    document.getElementById('profileName').textContent = s.name;
+    document.getElementById('statCount').textContent = s.record_count + ' 条';
+    document.getElementById('statAge').textContent = (s.age !== null && s.age !== undefined) ? s.age + ' 岁' : '未填写';
+    document.getElementById('statBMI').textContent = (s.bmi !== null && s.bmi !== undefined) ? s.bmi : '未填写';
+
+    const latest = s.latest_record;
+    document.getElementById('statLatest').innerHTML = latest
+      ? escapeHtml(latest.visit_date) + ' <small>' + escapeHtml(latest.title) + '</small>'
+      : '暂无记录';
+
+    const chips = [];
+    chips.push('<span class="chip">' + escapeHtml(s.relation_text) + '</span>');
+    chips.push('<span class="chip gray">' + escapeHtml(s.gender_text) + '</span>');
+    if (s.age !== null && s.age !== undefined) chips.push('<span class="chip gray">' + s.age + ' 岁</span>');
+    if (s.blood_type && s.blood_type !== 'unknown') chips.push('<span class="chip gray">' + escapeHtml(s.blood_type) + ' 型</span>');
+    if (s.chronic_diseases) chips.push('<span class="chip gray">慢病：' + escapeHtml(s.chronic_diseases.slice(0, 20)) + '</span>');
+    document.getElementById('profileChips').innerHTML = chips.join('');
+
+    const bloodText = bloodTextOf(s.blood_type);
+    const items = [
+      ['出生日期', s.birth_date],
+      ['身高', s.height_cm !== null && s.height_cm !== undefined ? s.height_cm + ' cm' : ''],
+      ['体重', s.weight_kg !== null && s.weight_kg !== undefined ? s.weight_kg + ' kg' : ''],
+      ['BMI', s.bmi !== null && s.bmi !== undefined ? String(s.bmi) : ''],
+      ['血型', bloodText],
+      ['手机号', s.phone],
+      ['过敏史', s.allergies],
+      ['慢性病史', s.chronic_diseases],
+      ['家族史', s.family_history],
+      ['当前用药计划', s.medications],
+      ['生活习惯', s.lifestyle],
+      ['备注', s.notes],
+    ];
+    document.getElementById('infoGrid').innerHTML = items.map(([k, v]) => {
+      const val = (v === null || v === undefined || v === '') ? '<span class="v empty">未填写</span>' : '<span class="v">' + escapeHtml(v) + '</span>';
+      return '<div class="info-item"><div class="k">' + k + '</div>' + val + '</div>';
+    }).join('');
+  }
+
+  function bloodTextOf(v) {
+    const map = { A: 'A 型', B: 'B 型', AB: 'AB 型', O: 'O 型', other: '其他', unknown: '' };
+    return hasOwn(map, v) ? map[v] : '';
+  }
+
+  function openMemberModal(member) {
+    const isEdit = !!member;
+    document.getElementById('memberModalTitle').textContent = isEdit ? '编辑成员资料' : '添加成员';
+    document.getElementById('mId').value = isEdit ? member.id : '';
+    document.getElementById('mName').value = isEdit ? (member.name || '') : '';
+    document.getElementById('mRelation').value = isEdit ? (member.relation || 'self') : 'self';
+    document.getElementById('mGender').value = isEdit ? (member.gender || 'unknown') : 'unknown';
+    document.getElementById('mBirthDate').value = isEdit ? (member.birth_date || '') : '';
+    document.getElementById('mPhone').value = isEdit ? (member.phone || '') : '';
+    document.getElementById('mBloodType').value = isEdit ? (member.blood_type || 'unknown') : 'unknown';
+    document.getElementById('mHeight').value = isEdit && member.height_cm != null ? member.height_cm : '';
+    document.getElementById('mWeight').value = isEdit && member.weight_kg != null ? member.weight_kg : '';
+    document.getElementById('mAllergies').value = isEdit ? (member.allergies || '') : '';
+    document.getElementById('mChronic').value = isEdit ? (member.chronic_diseases || '') : '';
+    document.getElementById('mFamily').value = isEdit ? (member.family_history || '') : '';
+    document.getElementById('mMedications').value = isEdit ? (member.medications || '') : '';
+    document.getElementById('mLifestyle').value = isEdit ? (member.lifestyle || '') : '';
+    document.getElementById('mNotes').value = isEdit ? (member.notes || '') : '';
+    document.getElementById('memberModal').classList.add('show');
+    document.getElementById('mName').focus();
+  }
+
+  async function submitMember(e) {
+    e.preventDefault();
+    const id = document.getElementById('mId').value;
+    const payload = {
+      name: document.getElementById('mName').value.trim(),
+      relation: document.getElementById('mRelation').value,
+      gender: document.getElementById('mGender').value,
+      birth_date: document.getElementById('mBirthDate').value,
+      phone: document.getElementById('mPhone').value.trim(),
+      blood_type: document.getElementById('mBloodType').value,
+      allergies: document.getElementById('mAllergies').value.trim(),
+      chronic_diseases: document.getElementById('mChronic').value.trim(),
+      family_history: document.getElementById('mFamily').value.trim(),
+      medications: document.getElementById('mMedications').value.trim(),
+      lifestyle: document.getElementById('mLifestyle').value.trim(),
+      notes: document.getElementById('mNotes').value.trim(),
+    };
+    const h = document.getElementById('mHeight').value;
+    const w = document.getElementById('mWeight').value;
+    if (h !== '') payload.height_cm = Number(h);
+    if (w !== '') payload.weight_kg = Number(w);
+    if (!payload.name) { toast('请填写姓名', true); return; }
+    try {
+      if (id) {
+        await api('PUT', '/api/v1/members/' + id, payload);
+      } else {
+        await api('POST', '/api/v1/members', payload);
+      }
+      closeModal('memberModal');
+      toast(id ? '成员资料已更新' : '成员已添加');
+      await loadMembers(Number(id) || undefined);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function openDeleteMemberModal() {
+    if (!state.currentId || !state.summary) return;
+    const name = state.summary.name || '';
+    state.deleteTarget = { id: state.currentId, name: name };
+    document.getElementById('deleteMemberWarn').textContent =
+      '确定删除「' + name + '」的档案吗？其名下全部病历记录与附件也会一并删除，删除后不可恢复。';
+    document.getElementById('deleteMemberNameTip').textContent = name;
+    const input = document.getElementById('deleteConfirmInput');
+    input.value = '';
+    input.placeholder = '请输入成员姓名：' + name;
+    document.getElementById('deleteConfirmBtn').disabled = true;
+    document.getElementById('deleteMemberModal').classList.add('show');
+    input.focus();
+  }
+
+  function resetDeleteMemberModal() {
+    state.deleteTarget = null;
+    const input = document.getElementById('deleteConfirmInput');
+    if (input) {
+      input.value = '';
+      input.placeholder = '';
+    }
+    const btn = document.getElementById('deleteConfirmBtn');
+    if (btn) btn.disabled = true;
+  }
+
+  function onDeleteConfirmInput() {
+    const input = document.getElementById('deleteConfirmInput');
+    const btn = document.getElementById('deleteConfirmBtn');
+    const target = state.deleteTarget;
+    btn.disabled = !(target && target.name !== '' && input.value.trim() === target.name);
+  }
+
+  async function confirmDeleteMember() {
+    const target = state.deleteTarget;
+    if (!target || document.getElementById('deleteConfirmBtn').disabled) return;
+    try {
+      await api('DELETE', '/api/v1/members/' + target.id);
+      closeModal('deleteMemberModal');
+      toast('成员已删除');
+      state.currentId = null;
+      await loadMembers();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  // ---------- 病历 ----------
+  async function loadRecords() {
+    if (!state.currentId) return;
+    const params = new URLSearchParams();
+    const type = document.getElementById('filterType').value;
+    const keyword = document.getElementById('filterKeyword').value.trim();
+    if (type) params.set('record_type', type);
+    if (keyword) params.set('keyword', keyword);
+    params.set('page', state.page);
+    params.set('page_size', state.pageSize);
+    try {
+      const page = await api('GET', '/api/v1/members/' + state.currentId + '/records?' + params.toString());
+      state.records = page.list || [];
+      state.total = page.total;
+      renderRecords();
+      renderPagination();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function resetPageAndLoad() {
+    state.page = 1;
+    loadRecords();
+  }
+
+  function recordFields(r) {
+    const rows = [
+      ['主诉', r.chief_complaint],
+      ['现病史', r.present_illness],
+      ['既往史', r.past_history],
+      ['过敏史', r.allergy_history],
+      ['体格检查', r.physical_exam],
+      ['辅助检查', r.auxiliary_exam],
+      ['诊断', r.diagnosis],
+      ['治疗/处置', r.treatment],
+      ['医嘱', r.advice],
+      ['治疗结果', r.treatment_result],
+      ['备注', r.notes],
+    ];
+    return rows.filter(([, v]) => v && v.trim())
+      .map(([k, v]) => '<div class="record-field"><b>' + k + '：</b>' + escapeHtml(v) + '</div>').join('');
+  }
+
+  function feeLine(r) {
+    const items = [
+      ['总费用', r.total_amount],
+      ['统筹', r.insurance_payment],
+      ['个人账户', r.personal_account_payment],
+      ['现金', r.cash_payment],
+      ['自费', r.self_expense],
+      ['自付', r.self_pay],
+    ];
+    if (!items.some(([, v]) => v !== null && v !== undefined)) return '';
+    const parts = items.map(([k, v]) =>
+      k + ' ' + (v === null || v === undefined ? '-' : '¥' + Number(v).toFixed(2)));
+    return '<div class="fee-line"><b>费用与医保：</b>' + escapeHtml(parts.join(' · ')) + '</div>';
+  }
+
+  const ATT_CATEGORY_OPTIONS = [
+    ['medical_record', '病历'],
+    ['invoice', '发票'],
+    ['fee_list', '费用清单'],
+    ['report', '检查检验报告'],
+    ['other', '其他'],
+  ];
+
+  function fileSizeText(n) {
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+    return n + ' B';
+  }
+
+  function renderRecordAttachmentChip(a) {
+    return '<span class="att"><a href="' + escapeHtml(a.preview_url || a.download_url) + '" style="color:inherit;text-decoration:none" ' +
+      'data-preview-url="' + escapeHtml(a.preview_url || '') + '" data-download-url="' + escapeHtml(a.download_url || '') + '" ' +
+      'data-file-type="' + escapeHtml(a.file_type || '') + '" data-file-name="' + escapeHtml(a.file_name || '') + '" ' +
+      'onclick="openAttachmentPreview(event, this)">' +
+      '📎 ' + escapeHtml(a.file_name) + '（' + fileSizeText(a.file_size) + '）</a>' +
+      '<button title="删除附件" onclick="deleteAttachment(' + a.id + ')">✕</button></span>';
+  }
+
+  function renderRecordAttachments(attachments) {
+    if (!attachments || !attachments.length) return '';
+    const groups = new Map(ATT_CATEGORY_OPTIONS.map(([key, label]) => [key, { label, items: [] }]));
+    attachments.forEach(a => {
+      const key = groups.has(a.category) ? a.category : 'other';
+      groups.get(key).items.push(a);
+    });
+    const html = ATT_CATEGORY_OPTIONS.map(([key]) => {
+      const group = groups.get(key);
+      if (!group.items.length) return '';
+      return '<div class="attachment-group">' +
+        '<div class="att-group-head"><span class="att-group-name">' + escapeHtml(group.label) + '</span>' +
+        '<span class="att-group-count">' + group.items.length + '</span></div>' +
+        '<div class="attachment-group-list">' + group.items.map(renderRecordAttachmentChip).join('') + '</div>' +
+      '</div>';
+    }).join('');
+    return html ? '<div class="attachment-groups">' + html + '</div>' : '';
+  }
+
+  function renderRecords() {
+    const box = document.getElementById('recordList');
+    if (!state.records.length) {
+      box.innerHTML = '<div class="empty-state" style="padding:34px 16px">暂无病历记录，点击右上角「添加病历」开始记录。</div>';
+      return;
+    }
+    box.innerHTML = state.records.map(r => {
+      const metaParts = [];
+      if (r.hospital) metaParts.push(r.hospital);
+      if (r.department) metaParts.push(r.department);
+      if (r.doctor) metaParts.push(r.doctor);
+      if (r.medical_record_no) metaParts.push('病历号 ' + r.medical_record_no);
+      const attsHtml = renderRecordAttachments(r.attachments);
+      const feeHtml = feeLine(r);
+      const bodyHtml = recordFields(r);
+      return '<div class="record">' +
+        '<div class="record-top">' +
+          '<div>' +
+            '<div class="record-title-row"><span class="type-tag">' + escapeHtml(r.record_type_text) + '</span>' +
+              (r.visit_type_text ? '<span class="visit-tag">' + escapeHtml(r.visit_type_text) + '</span>' : '') +
+              '<span class="record-title">' + escapeHtml(r.title) + '</span></div>' +
+            '<div class="record-meta">' + escapeHtml(r.visit_date) + (metaParts.length ? ' · ' + escapeHtml(metaParts.join(' · ')) : '') + '</div>' +
+          '</div>' +
+          '<div class="record-date">#' + r.id + '</div>' +
+        '</div>' +
+        (bodyHtml ? '<div class="record-body">' + bodyHtml + '</div>' : '') +
+        feeHtml +
+        attsHtml +
+        '<div class="record-actions">' +
+          '<select class="att-cat-select" id="uploadCat-' + r.id + '">' +
+            ATT_CATEGORY_OPTIONS.map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') +
+          '</select>' +
+          '<label class="btn ghost small upload-label">上传附件<input type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" style="display:none" onchange="uploadFiles(' + r.id + ', this)" /></label>' +
+          '<button class="btn ghost small" onclick="openRecordModalById(' + r.id + ')">编辑</button>' +
+          '<button class="btn danger small" onclick="deleteRecord(' + r.id + ')">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderPagination() {
+    const el = document.getElementById('pagination');
+    const totalPages = Math.max(1, Math.ceil(state.total / state.pageSize));
+    if (state.total === 0) { el.innerHTML = ''; return; }
+    el.innerHTML = '<button class="btn ghost small" ' + (state.page <= 1 ? 'disabled' : '') + ' onclick="gotoPage(' + (state.page - 1) + ')">上一页</button>' +
+      '<span>第 ' + state.page + ' / ' + totalPages + ' 页 · 共 ' + state.total + ' 条</span>' +
+      '<button class="btn ghost small" ' + (state.page >= totalPages ? 'disabled' : '') + ' onclick="gotoPage(' + (state.page + 1) + ')">下一页</button>';
+  }
+
+  function gotoPage(p) {
+    state.page = p;
+    loadRecords();
+  }
+
+  function openRecordModal() {
+    document.getElementById('recordModalTitle').textContent = '添加病历';
+    document.getElementById('rId').value = '';
+    document.getElementById('recordForm').reset();
+    document.getElementById('rType').value = 'outpatient';
+    document.getElementById('rVisitType').value = 'outpatient';
+    document.getElementById('rAttCategory').value = 'medical_record';
+    document.getElementById('rVisitDate').value = yearToday();
+    document.getElementById('recordModal').classList.add('show');
+    document.getElementById('rTitle').focus();
+  }
+
+  function openRecordModalById(id) {
+    const r = state.records.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('recordModalTitle').textContent = '编辑病历';
+    document.getElementById('recordForm').reset();
+    document.getElementById('rId').value = r.id;
+    document.getElementById('rType').value = r.record_type;
+    document.getElementById('rVisitType').value = r.visit_type || 'outpatient';
+    document.getElementById('rTitle').value = r.title || '';
+    document.getElementById('rVisitDate').value = r.visit_date || '';
+    document.getElementById('rHospital').value = r.hospital || '';
+    document.getElementById('rDepartment').value = r.department || '';
+    document.getElementById('rDoctor').value = r.doctor || '';
+    document.getElementById('rRecordNo').value = r.medical_record_no || '';
+    document.getElementById('rComplaint').value = r.chief_complaint || '';
+    document.getElementById('rPresentIllness').value = r.present_illness || '';
+    document.getElementById('rPastHistory').value = r.past_history || '';
+    document.getElementById('rAllergyHistory').value = r.allergy_history || '';
+    document.getElementById('rPhysicalExam').value = r.physical_exam || '';
+    document.getElementById('rAuxiliaryExam').value = r.auxiliary_exam || '';
+    document.getElementById('rDiagnosis').value = r.diagnosis || '';
+    document.getElementById('rTreatment').value = r.treatment || '';
+    document.getElementById('rAdvice').value = r.advice || '';
+    document.getElementById('rTreatmentResult').value = r.treatment_result || '';
+    document.getElementById('rNotes').value = r.notes || '';
+    const num = (v) => (v === null || v === undefined) ? '' : String(v);
+    document.getElementById('rTotalAmount').value = num(r.total_amount);
+    document.getElementById('rInsurancePayment').value = num(r.insurance_payment);
+    document.getElementById('rPersonalAccount').value = num(r.personal_account_payment);
+    document.getElementById('rCashPayment').value = num(r.cash_payment);
+    document.getElementById('rSelfExpense').value = num(r.self_expense);
+    document.getElementById('rSelfPay').value = num(r.self_pay);
+    document.getElementById('recordModal').classList.add('show');
+  }
+
+  async function submitRecord(e) {
+    e.preventDefault();
+    const id = document.getElementById('rId').value;
+    const payload = {
+      record_type: document.getElementById('rType').value,
+      visit_type: document.getElementById('rVisitType').value,
+      title: document.getElementById('rTitle').value.trim(),
+      visit_date: document.getElementById('rVisitDate').value,
+      hospital: document.getElementById('rHospital').value.trim(),
+      department: document.getElementById('rDepartment').value.trim(),
+      doctor: document.getElementById('rDoctor').value.trim(),
+      medical_record_no: document.getElementById('rRecordNo').value.trim(),
+      chief_complaint: document.getElementById('rComplaint').value.trim(),
+      present_illness: document.getElementById('rPresentIllness').value.trim(),
+      past_history: document.getElementById('rPastHistory').value.trim(),
+      allergy_history: document.getElementById('rAllergyHistory').value.trim(),
+      physical_exam: document.getElementById('rPhysicalExam').value.trim(),
+      auxiliary_exam: document.getElementById('rAuxiliaryExam').value.trim(),
+      diagnosis: document.getElementById('rDiagnosis').value.trim(),
+      treatment: document.getElementById('rTreatment').value.trim(),
+      advice: document.getElementById('rAdvice').value.trim(),
+      treatment_result: document.getElementById('rTreatmentResult').value.trim(),
+      notes: document.getElementById('rNotes').value.trim(),
+    };
+    const numFields = [
+      ['total_amount', 'rTotalAmount'],
+      ['insurance_payment', 'rInsurancePayment'],
+      ['personal_account_payment', 'rPersonalAccount'],
+      ['cash_payment', 'rCashPayment'],
+      ['self_expense', 'rSelfExpense'],
+      ['self_pay', 'rSelfPay'],
+    ];
+    for (const [key, elId] of numFields) {
+      const raw = document.getElementById(elId).value;
+      if (raw !== '') {
+        const n = Number(raw);
+        if (Number.isNaN(n) || n < 0) { toast('费用金额必须是非负数字', true); return; }
+        payload[key] = n;
+      }
+    }
+    if (!payload.title) { toast('请填写病历标题', true); return; }
+    if (!payload.visit_date) { toast('请选择就诊日期', true); return; }
+    try {
+      let recordId = Number(id);
+      if (id) {
+        await api('PUT', '/api/v1/records/' + id, payload);
+      } else {
+        const created = await api('POST', '/api/v1/members/' + state.currentId + '/records', payload);
+        recordId = created.id;
+      }
+      let uploadError = null;
+      const files = document.getElementById('rAttFiles').files;
+      if (files && files.length) {
+        try {
+          await uploadToRecord(recordId, files, document.getElementById('rAttCategory').value);
+        } catch (err) {
+          uploadError = err;
+        }
+      }
+      closeModal('recordModal');
+      if (uploadError) {
+        toast('病历已保存，但附件上传失败：' + uploadError.message, true);
+      } else {
+        toast(id ? '病历已更新' : '病历已添加');
+      }
+      state.page = 1;
+      await selectMember(state.currentId);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  async function deleteRecord(id) {
+    if (!confirm('确定删除这条病历吗？其附件也会一并删除。')) return;
+    try {
+      await api('DELETE', '/api/v1/records/' + id);
+      toast('病历已删除');
+      await loadMembers(state.currentId);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function uploadToRecord(recordId, files, category) {
+    const fd = new FormData();
+    if (category) fd.append('category', category);
+    for (const f of files) fd.append('files', f);
+    const res = await fetch('/api/v1/records/' + recordId + '/attachments', { method: 'POST', body: fd });
+    let json = null;
+    try { json = await res.json(); } catch (e) { /* ignore */ }
+    if (res.status === 401) {
+      showLogin();
+      throw new Error((json && json.message) || '未登录或登录已过期');
+    }
+    if (!res.ok || !json || json.code !== 0) {
+      throw new Error((json && json.message) || '上传失败');
+    }
+    return json.data;
+  }
+
+  async function uploadFiles(recordId, input) {
+    const files = input.files;
+    if (!files || !files.length) return;
+    const catEl = document.getElementById('uploadCat-' + recordId);
+    const category = catEl ? catEl.value : 'other';
+    try {
+      await uploadToRecord(recordId, files, category);
+      toast('附件上传成功');
+      await loadRecords();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  async function deleteAttachment(id) {
+    if (!confirm('确定删除该附件吗？')) return;
+    try {
+      await api('DELETE', '/api/v1/attachments/' + id);
+      toast('附件已删除');
+      await loadRecords();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  // ---------- 体检记录 ----------
+  const CHECKUP_CATEGORY_OPTIONS = [
+    ['general', '一般检查'], ['blood_routine', '血常规'], ['biochemistry', '生化检验'],
+    ['urinalysis', '尿常规'], ['tumor_marker', '肿瘤标志物'], ['imaging', '影像检查'],
+    ['cardio', '心电图'], ['clinical', '临床检查'], ['other', '其他'],
+  ];
+  const CHECKUP_FLAG_TEXT = { normal: '正常', high: '偏高', low: '偏低', abnormal: '异常', unknown: '未判定' };
+
+  function checkupCategoryOptionsHtml(selected) {
+    return '<option value="">全部分类</option>' + CHECKUP_CATEGORY_OPTIONS.map(([k, v]) =>
+      '<option value="' + k + '"' + (selected === k ? ' selected' : '') + '>' + v + '</option>'
+    ).join('');
+  }
+
+  function resetCheckupState() {
+    state.checkupTab = 'exams';
+    state.checkups = [];
+    state.currentExamId = null;
+    state.currentExam = null;
+    state.checkupFilter = { abnormal: false, category: '', keyword: '' };
+    state.memberIndicators = [];
+    state.abnormalResults = [];
+    state.abnormalTotal = 0;
+    state.abnormalPage = 1;
+    state.abnormalFilter = { category: '', keyword: '', exam_id: '' };
+    state.trendIndicatorId = null;
+    state.trendData = null;
+    state.editingResultId = null;
+    const examPanel = document.getElementById('checkupExamsPanel');
+    if (!examPanel) return;
+    applyCheckupSubTabUI();
+    document.getElementById('checkupList').innerHTML = '';
+    document.getElementById('checkupDetail').innerHTML = '<div class="empty-state" style="padding:30px 12px">请选择左侧体检记录查看指标明细。</div>';
+    document.getElementById('abnormalCategoryFilter').value = '';
+    document.getElementById('abnormalExamFilter').innerHTML = '<option value="">全部体检</option>';
+    document.getElementById('abnormalKeyword').value = '';
+    document.getElementById('abnormalResults').innerHTML = '';
+    document.getElementById('abnormalCount').textContent = '';
+    document.getElementById('abnormalPagination').innerHTML = '';
+    document.getElementById('trendIndicatorSelect').innerHTML = '';
+    document.getElementById('trendIndicatorSelect').disabled = false;
+    document.getElementById('trendContent').innerHTML = '<div class="empty-state" style="padding:30px 12px">该成员暂无可对比的体检指标。</div>';
+  }
+
+  function applyMainTabUI() {
+    const tab = state.mainTab;
+    const basicSection = document.getElementById('basicSection');
+    if (basicSection) basicSection.style.display = tab === 'basic' ? '' : 'none';
+    document.getElementById('recordsSection').style.display = tab === 'records' ? '' : 'none';
+    document.getElementById('checkupsSection').style.display = tab === 'checkups' ? '' : 'none';
+    document.getElementById('mainTabBasic').classList.toggle('active', tab === 'basic');
+    document.getElementById('mainTabRecords').classList.toggle('active', tab === 'records');
+    document.getElementById('mainTabCheckups').classList.toggle('active', tab === 'checkups');
+  }
+
+  function switchMainTab(tab) {
+    state.mainTab = tab;
+    applyMainTabUI();
+    if (!state.currentId) return;
+    if (tab === 'checkups') loadCheckups();
+    else if (tab === 'records') loadRecords();
+  }
+
+  function applyCheckupSubTabUI() {
+    const panels = { exams: 'checkupExamsPanel', abnormal: 'checkupAbnormalPanel', trend: 'checkupTrendPanel' };
+    const btns = { exams: 'checkupTabExams', abnormal: 'checkupTabAbnormal', trend: 'checkupTabTrend' };
+    Object.keys(panels).forEach(k => {
+      const p = document.getElementById(panels[k]);
+      const b = document.getElementById(btns[k]);
+      if (p) p.style.display = state.checkupTab === k ? '' : 'none';
+      if (b) b.classList.toggle('active', state.checkupTab === k);
+    });
+  }
+
+  function switchCheckupTab(tab) {
+    state.checkupTab = tab;
+    applyCheckupSubTabUI();
+    if (!state.currentId) return;
+    if (tab === 'exams') {
+      if (!state.checkups.length || !state.currentExam) loadCheckups(state.currentExamId);
+    } else if (tab === 'abnormal') {
+      if (!state.checkups.length) {
+        loadCheckups(state.currentExamId);
+      } else {
+        populateAbnormalExamFilter();
+        loadAbnormalResults();
+      }
+    } else if (tab === 'trend') {
+      loadMemberIndicators(state.trendIndicatorId);
+    }
+  }
+
+  async function loadCheckups(selectId) {
+    if (!state.currentId) return;
+    try {
+      const list = await api('GET', '/api/v1/members/' + state.currentId + '/checkups');
+      state.checkups = list || [];
+    } catch (e) {
+      toast(e.message, true);
+      return;
+    }
+    populateAbnormalExamFilter();
+    let target = null;
+    const prefer = selectId !== undefined && selectId !== null ? selectId : state.currentExamId;
+    if (prefer && state.checkups.some(e => e.id === prefer)) target = prefer;
+    if (!target && state.checkups.length) target = state.checkups[0].id;
+    if (!target) {
+      state.currentExamId = null;
+      state.currentExam = null;
+      renderCheckupList();
+      renderCheckupDetail();
+    } else {
+      state.currentExamId = target;
+      renderCheckupList();
+      await loadExamDetail();
+    }
+    if (state.checkupTab === 'abnormal') {
+      await loadAbnormalResults();
+    }
+  }
+
+  function renderCheckupList() {
+    const box = document.getElementById('checkupList');
+    if (!box) return;
+    if (!state.checkups.length) {
+      box.innerHTML = '<div class="empty-state" style="padding:22px 8px;font-size:12px">暂无体检记录，点击右上角「＋ 新增体检」记录，或运行导入脚本导入历史报告。</div>';
+      return;
+    }
+    box.innerHTML = state.checkups.map(e => {
+      const active = e.id === state.currentExamId ? ' active' : '';
+      const abnormalBadge = e.abnormal_count > 0
+        ? '<span class="mini-badge abnormal">异常 ' + e.abnormal_count + '</span>'
+        : '<span class="mini-badge">无异常</span>';
+      return '<div class="exam-item' + active + '" onclick="selectExam(' + e.id + ')">' +
+        '<div class="exam-date">' + escapeHtml(e.exam_date) + '</div>' +
+        '<div class="exam-name">' + escapeHtml(e.title || '体检记录') + '</div>' +
+        (e.institution ? '<div class="exam-sub">' + escapeHtml(e.institution) + '</div>' : '') +
+        '<div class="exam-badges"><span class="mini-badge">指标 ' + e.total_count + '</span>' + abnormalBadge +
+        (e.attachment_count ? '<span class="mini-badge">附件 ' + e.attachment_count + '</span>' : '') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  async function selectExam(id) {
+    state.currentExamId = id;
+    state.checkupFilter = { abnormal: false, category: '', keyword: '' };
+    renderCheckupList();
+    await loadExamDetail();
+  }
+
+  async function loadExamDetail() {
+    if (!state.currentExamId) {
+      state.currentExam = null;
+      renderCheckupDetail();
+      return;
+    }
+    const params = new URLSearchParams();
+    if (state.checkupFilter.abnormal) params.set('abnormal', '1');
+    if (state.checkupFilter.category) params.set('category', state.checkupFilter.category);
+    if (state.checkupFilter.keyword) params.set('keyword', state.checkupFilter.keyword);
+    const qs = params.toString();
+    try {
+      state.currentExam = await api('GET', '/api/v1/checkups/' + state.currentExamId + (qs ? '?' + qs : ''));
+      renderCheckupDetail();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function renderCheckupDetail() {
+    const box = document.getElementById('checkupDetail');
+    if (!box) return;
+    const e = state.currentExam;
+    if (!e) {
+      box.innerHTML = '<div class="empty-state" style="padding:30px 12px">请选择左侧体检记录查看指标明细。</div>';
+      return;
+    }
+    const metaParts = [e.exam_date];
+    if (e.institution) metaParts.push(e.institution);
+    if (e.report_no) metaParts.push('报告号 ' + e.report_no);
+    if (e.source_file) metaParts.push('来源 ' + e.source_file);
+    let summaryHtml = '';
+    if (e.summary) {
+      summaryHtml += '<div class="checkup-summary"><b>体检结论</b><div class="summary-text">' + escapeHtml(e.summary) + '</div></div>';
+    }
+    if (e.advice) {
+      summaryHtml += '<div class="checkup-summary"><b>建议 / 分析说明</b><div class="summary-text">' + escapeHtml(e.advice) + '</div></div>';
+    }
+    if (e.notes) {
+      summaryHtml += '<div class="checkup-summary"><b>备注</b><div class="summary-text">' + escapeHtml(e.notes) + '</div></div>';
+    }
+    const atts = (e.attachments || []).map(a =>
+      '<span class="att"><a href="' + escapeHtml(a.preview_url || a.download_url) + '" style="color:inherit;text-decoration:none" ' +
+      'data-preview-url="' + escapeHtml(a.preview_url || '') + '" data-download-url="' + escapeHtml(a.download_url || '') + '" ' +
+      'data-file-type="' + escapeHtml(a.file_type || 'application/pdf') + '" data-file-name="' + escapeHtml(a.file_name || '') + '" ' +
+      'onclick="openAttachmentPreview(event, this)">📎 ' + escapeHtml(a.file_name) + '（' + fileSizeText(a.file_size) + '）</a>' +
+      '<button title="删除附件" onclick="deleteCheckupAttachment(' + a.id + ')">✕</button></span>'
+    ).join('');
+    box.innerHTML = `
+      <div class="exam-head">
+        <div>
+          <div class="exam-title">${escapeHtml(e.title)}</div>
+          <div class="exam-meta">${escapeHtml(metaParts.join(' · '))}</div>
+        </div>
+        <div class="exam-actions">
+          <button class="btn ghost small" onclick="openCheckupModal(true)">编辑体检</button>
+          <button class="btn danger small" onclick="deleteCheckup(${e.id})">删除体检</button>
+        </div>
+      </div>
+      ${summaryHtml}
+      <div class="exam-attachments">
+        <span class="att-title">报告附件：</span>
+        ${atts || '<span class="muted-text">暂无报告附件</span>'}
+        <label class="btn ghost small upload-label">上传报告 PDF<input type="file" accept=".pdf" multiple style="display:none" onchange="uploadCheckupAttachment(this)" /></label>
+      </div>
+      <div class="result-toolbar">
+        <label class="checkup-check"><input type="checkbox" id="checkupOnlyAbnormal" ${state.checkupFilter.abnormal ? 'checked' : ''} onchange="applyCheckupFilter()" /> 仅看异常</label>
+        <select id="checkupCategoryFilter" onchange="applyCheckupFilter()">${checkupCategoryOptionsHtml(state.checkupFilter.category)}</select>
+        <input id="checkupKeywordFilter" placeholder="搜索指标 / 结果 / 说明" value="${escapeHtml(state.checkupFilter.keyword)}" onkeydown="if(event.key==='Enter') applyCheckupFilter()" />
+        <button class="btn ghost small" onclick="applyCheckupFilter()">搜索</button>
+        <button class="btn ghost small" onclick="resetCheckupFilter()">重置</button>
+        <span class="filter-count">共 ${e.total_count} 项，异常 ${e.abnormal_count} 项，当前显示 ${(e.results || []).length} 项</span>
+        <button class="btn small push-right" onclick="openResultModal()">＋ 添加指标</button>
+      </div>
+      <div class="result-table-wrap">
+        <table class="result-table" id="checkupResults"></table>
+      </div>
+    `;
+    renderCheckupResults();
+  }
+
+  function flagBadge(flag, text) {
+    const f = flag || 'unknown';
+    return '<span class="flag-badge flag-' + f + '">' + escapeHtml(text || CHECKUP_FLAG_TEXT[f] || f) + '</span>';
+  }
+
+  function renderCheckupResults() {
+    const table = document.getElementById('checkupResults');
+    if (!table) return;
+    const e = state.currentExam;
+    const results = (e && e.results) || [];
+    const head = '<thead><tr><th>指标</th><th>结果</th><th>参考区间</th><th>状态</th><th>相关说明</th><th>操作</th></tr></thead>';
+    if (!results.length) {
+      const hasFilter = state.checkupFilter.abnormal || state.checkupFilter.category || state.checkupFilter.keyword;
+      const msg = hasFilter ? '暂无符合条件的指标结果' : '暂无指标结果，点击上方「＋ 添加指标」录入';
+      table.innerHTML = head + '<tbody><tr><td colspan="6" class="empty-cell">' + msg + '</td></tr></tbody>';
+      return;
+    }
+    const rows = results.map(r => {
+      const valueHtml = escapeHtml(r.value) + (r.unit ? ' <span class="unit">' + escapeHtml(r.unit) + '</span>' : '');
+      const descHtml = r.description
+        ? '<div class="desc-text" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description) + '</div>'
+        : '<span class="muted-text">暂无说明</span>';
+      const abnExtra = r.abnormality && r.abnormality !== r.abnormal_flag_text
+        ? '<div class="muted-text">' + escapeHtml(r.abnormality) + '</div>' : '';
+      return '<tr>' +
+        '<td><div class="ind-name">' + escapeHtml(r.name) + '</div>' + (r.indicator_code ? '<div class="ind-code">' + escapeHtml(r.indicator_code) + '</div>' : '') + '</td>' +
+        '<td class="value-cell">' + valueHtml + abnExtra + '</td>' +
+        '<td class="ref-cell">' + (r.reference_range ? escapeHtml(r.reference_range) : '<span class="muted-text">-</span>') + '</td>' +
+        '<td>' + flagBadge(r.abnormal_flag, r.abnormal_flag_text) + '</td>' +
+        '<td class="desc-cell">' + descHtml + '</td>' +
+        '<td class="ops-cell">' +
+          '<button class="btn ghost small" onclick="gotoTrend(' + r.indicator_id + ')">对比历史</button>' +
+          '<button class="btn ghost small" onclick="openResultModal(' + r.id + ')">编辑</button>' +
+          '<button class="btn danger small" onclick="deleteResult(' + r.id + ')">删除</button>' +
+        '</td></tr>';
+    }).join('');
+    table.innerHTML = head + '<tbody>' + rows + '</tbody>';
+  }
+
+  function applyCheckupFilter() {
+    const abn = document.getElementById('checkupOnlyAbnormal');
+    const cat = document.getElementById('checkupCategoryFilter');
+    const kw = document.getElementById('checkupKeywordFilter');
+    if (!abn || !cat || !kw) return;
+    state.checkupFilter = { abnormal: abn.checked, category: cat.value, keyword: kw.value.trim() };
+    loadExamDetail();
+  }
+
+  function resetCheckupFilter() {
+    state.checkupFilter = { abnormal: false, category: '', keyword: '' };
+    loadExamDetail();
+  }
+
+  function openCheckupModal(isEdit) {
+    const form = document.getElementById('checkupForm');
+    const e = isEdit ? state.currentExam : null;
+    document.getElementById('checkupModalTitle').textContent = e ? '编辑体检' : '新增体检';
+    form.reset();
+    document.getElementById('cId').value = e ? e.id : '';
+    document.getElementById('cExamDate').value = e ? e.exam_date : yearToday();
+    document.getElementById('cTitle').value = e ? (e.title || '') : '';
+    document.getElementById('cInstitution').value = e ? (e.institution || '') : '';
+    document.getElementById('cReportNo').value = e ? (e.report_no || '') : '';
+    document.getElementById('cSummary').value = e ? (e.summary || '') : '';
+    document.getElementById('cAdvice').value = e ? (e.advice || '') : '';
+    document.getElementById('cNotes').value = e ? (e.notes || '') : '';
+    document.getElementById('checkupModal').classList.add('show');
+    document.getElementById('cExamDate').focus();
+  }
+
+  async function submitCheckup(event) {
+    event.preventDefault();
+    const id = document.getElementById('cId').value;
+    const payload = {
+      exam_date: document.getElementById('cExamDate').value,
+      title: document.getElementById('cTitle').value.trim(),
+      institution: document.getElementById('cInstitution').value.trim(),
+      report_no: document.getElementById('cReportNo').value.trim(),
+      summary: document.getElementById('cSummary').value.trim(),
+      advice: document.getElementById('cAdvice').value.trim(),
+      notes: document.getElementById('cNotes').value.trim(),
+    };
+    if (!payload.exam_date) { toast('请选择体检日期', true); return; }
+    try {
+      const saved = id
+        ? await api('PUT', '/api/v1/checkups/' + id, payload)
+        : await api('POST', '/api/v1/members/' + state.currentId + '/checkups', payload);
+      closeModal('checkupModal');
+      toast(id ? '体检记录已更新' : '体检记录已添加');
+      state.checkupTab = 'exams';
+      applyCheckupSubTabUI();
+      state.checkupFilter = { abnormal: false, category: '', keyword: '' };
+      await loadCheckups(saved && saved.id ? saved.id : Number(id));
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function deleteCheckup(id) {
+    if (!confirm('确定删除这条体检记录吗？其指标结果和报告附件也会一并删除。')) return;
+    try {
+      await api('DELETE', '/api/v1/checkups/' + id);
+      toast('体检记录已删除');
+      if (state.currentExamId === id) state.currentExamId = null;
+      state.memberIndicators = [];
+      await loadCheckups();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function loadAllIndicators(force) {
+    if (state.allIndicators.length && !force) return;
+    try {
+      state.allIndicators = await api('GET', '/api/v1/checkup-indicators') || [];
+    } catch (e) {
+      state.allIndicators = [];
+    }
+    const dl = document.getElementById('indicatorOptions');
+    if (dl) {
+      dl.innerHTML = state.allIndicators.map(i =>
+        '<option value="' + escapeHtml(i.name) + '">' + escapeHtml(i.category_text || '') + '</option>'
+      ).join('');
+    }
+  }
+
+  function onResultNameInput() {
+    const name = document.getElementById('resName').value.trim();
+    if (!name) return;
+    const all = state.allIndicators.concat(state.memberIndicators);
+    const lower = name.toLowerCase();
+    const ind = all.find(i => (i.name || '').toLowerCase() === lower);
+    if (ind) {
+      document.getElementById('resCode').value = ind.code || '';
+      if (ind.category) document.getElementById('resCategory').value = ind.category;
+      if (ind.unit) document.getElementById('resUnit').value = ind.unit;
+      if (ind.reference_text) document.getElementById('resRef').value = ind.reference_text;
+      if (ind.description) document.getElementById('resDesc').value = ind.description;
+    } else {
+      document.getElementById('resCode').value = '';
+    }
+  }
+
+  async function openResultModal(resultId) {
+    if (!state.currentExamId || !state.currentExam) {
+      toast('请先选择体检记录', true);
+      return;
+    }
+    await loadAllIndicators();
+    const form = document.getElementById('resultForm');
+    form.reset();
+    state.editingResultId = resultId || null;
+    const r = resultId ? (state.currentExam.results || []).find(x => x.id === resultId) : null;
+    document.getElementById('resultModalTitle').textContent = r ? '编辑指标结果' : '添加指标结果';
+    document.getElementById('resId').value = r ? r.id : '';
+    document.getElementById('resName').value = r ? (r.name || '') : '';
+    document.getElementById('resCode').value = r ? (r.indicator_code || '') : '';
+    document.getElementById('resCategory').value = r ? (r.category || 'other') : 'other';
+    document.getElementById('resValue').value = r ? (r.value || '') : '';
+    document.getElementById('resUnit').value = r ? (r.unit || '') : '';
+    document.getElementById('resRef').value = r ? (r.reference_range || '') : '';
+    document.getElementById('resFlag').value = r ? (r.abnormal_flag || '') : '';
+    document.getElementById('resAbnormality').value = r ? (r.abnormality || '') : '';
+    document.getElementById('resDesc').value = r ? (r.description || '') : '';
+    document.getElementById('resNotes').value = r ? (r.notes || '') : '';
+    document.getElementById('resultModal').classList.add('show');
+    document.getElementById('resName').focus();
+  }
+
+  async function submitResult(event) {
+    event.preventDefault();
+    if (!state.currentExamId) { toast('请先选择体检记录', true); return; }
+    const id = document.getElementById('resId').value;
+    const payload = {
+      indicator_code: document.getElementById('resCode').value.trim(),
+      name: document.getElementById('resName').value.trim(),
+      category: document.getElementById('resCategory').value,
+      value: document.getElementById('resValue').value.trim(),
+      unit: document.getElementById('resUnit').value.trim(),
+      reference_range: document.getElementById('resRef').value.trim(),
+      abnormal_flag: document.getElementById('resFlag').value,
+      abnormality: document.getElementById('resAbnormality').value.trim(),
+      description: document.getElementById('resDesc').value.trim(),
+      notes: document.getElementById('resNotes').value.trim(),
+    };
+    if (!payload.name) { toast('请填写指标名称', true); return; }
+    if (!payload.value) { toast('请填写指标结果', true); return; }
+    try {
+      if (id) {
+        await api('PUT', '/api/v1/checkup-results/' + id, payload);
+      } else {
+        await api('POST', '/api/v1/checkups/' + state.currentExamId + '/results', payload);
+      }
+      closeModal('resultModal');
+      toast(id ? '指标结果已更新' : '指标结果已添加');
+      state.memberIndicators = [];
+      state.allIndicators = [];
+      await loadCheckups(state.currentExamId);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function deleteResult(id) {
+    if (!confirm('确定删除该指标结果吗？')) return;
+    try {
+      await api('DELETE', '/api/v1/checkup-results/' + id);
+      toast('指标结果已删除');
+      state.memberIndicators = [];
+      await loadCheckups(state.currentExamId);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function uploadCheckupAttachment(input) {
+    if (!state.currentExamId) return;
+    const files = input.files;
+    if (!files || !files.length) return;
+    const fd = new FormData();
+    for (const f of files) fd.append('files', f);
+    try {
+      const res = await fetch('/api/v1/checkups/' + state.currentExamId + '/attachments', { method: 'POST', body: fd });
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* ignore */ }
+      if (res.status === 401) {
+        showLogin();
+        throw new Error((json && json.message) || '未登录或登录已过期');
+      }
+      if (!res.ok || !json || json.code !== 0) {
+        throw new Error((json && json.message) || '上传失败');
+      }
+      toast('报告附件上传成功');
+      await loadCheckups(state.currentExamId);
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  async function deleteCheckupAttachment(id) {
+    if (!confirm('确定删除该报告附件吗？')) return;
+    try {
+      await api('DELETE', '/api/v1/checkup-attachments/' + id);
+      toast('报告附件已删除');
+      await loadCheckups(state.currentExamId);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function populateAbnormalExamFilter() {
+    const sel = document.getElementById('abnormalExamFilter');
+    if (!sel) return;
+    const current = state.abnormalFilter.exam_id || sel.value || '';
+    sel.innerHTML = '<option value="">全部体检</option>' + state.checkups.map(e =>
+      '<option value="' + e.id + '">' + escapeHtml(e.exam_date + ' · ' + (e.title || '体检记录')) + '</option>'
+    ).join('');
+    if (current && state.checkups.some(e => String(e.id) === String(current))) {
+      sel.value = String(current);
+      state.abnormalFilter.exam_id = String(current);
+    } else {
+      sel.value = '';
+      state.abnormalFilter.exam_id = '';
+    }
+  }
+
+  function resetAbnormalAndLoad() {
+    state.abnormalFilter = {
+      category: document.getElementById('abnormalCategoryFilter').value,
+      keyword: document.getElementById('abnormalKeyword').value.trim(),
+      exam_id: document.getElementById('abnormalExamFilter').value,
+    };
+    state.abnormalPage = 1;
+    loadAbnormalResults();
+  }
+
+  function resetAbnormalFilters() {
+    document.getElementById('abnormalCategoryFilter').value = '';
+    document.getElementById('abnormalKeyword').value = '';
+    document.getElementById('abnormalExamFilter').value = '';
+    state.abnormalFilter = { category: '', keyword: '', exam_id: '' };
+    state.abnormalPage = 1;
+    loadAbnormalResults();
+  }
+
+  async function loadAbnormalResults() {
+    if (!state.currentId) return;
+    const params = new URLSearchParams();
+    params.set('abnormal', '1');
+    if (state.abnormalFilter.category) params.set('category', state.abnormalFilter.category);
+    if (state.abnormalFilter.keyword) params.set('keyword', state.abnormalFilter.keyword);
+    if (state.abnormalFilter.exam_id) params.set('exam_id', state.abnormalFilter.exam_id);
+    params.set('page', state.abnormalPage);
+    params.set('page_size', state.abnormalPageSize);
+    try {
+      const page = await api('GET', '/api/v1/members/' + state.currentId + '/checkup-results?' + params.toString());
+      state.abnormalResults = page.list || [];
+      state.abnormalTotal = page.total || 0;
+      renderAbnormalResults();
+      renderAbnormalPagination();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function renderAbnormalResults() {
+    const table = document.getElementById('abnormalResults');
+    const countEl = document.getElementById('abnormalCount');
+    if (!table) return;
+    if (countEl) countEl.textContent = '共 ' + state.abnormalTotal + ' 条异常指标';
+    const head = '<thead><tr><th>体检日期 / 体检</th><th>机构</th><th>指标</th><th>结果</th><th>参考区间</th><th>状态</th><th>相关说明</th><th>操作</th></tr></thead>';
+    if (!state.abnormalResults.length) {
+      table.innerHTML = head + '<tbody><tr><td colspan="8" class="empty-cell">暂无符合条件的异常指标</td></tr></tbody>';
+      return;
+    }
+    const rows = state.abnormalResults.map(r => {
+      const descHtml = r.description
+        ? '<div class="desc-text" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description) + '</div>'
+        : '<span class="muted-text">暂无说明</span>';
+      return '<tr>' +
+        '<td>' + escapeHtml(r.exam_date) + '<div class="muted-text">' + escapeHtml(r.exam_title || '') + '</div></td>' +
+        '<td>' + escapeHtml(r.institution || '-') + '</td>' +
+        '<td><div class="ind-name">' + escapeHtml(r.name) + '</div>' + (r.indicator_code ? '<div class="ind-code">' + escapeHtml(r.indicator_code) + '</div>' : '') + '</td>' +
+        '<td class="value-cell">' + escapeHtml(r.value) + (r.unit ? ' <span class="unit">' + escapeHtml(r.unit) + '</span>' : '') +
+          (r.abnormality && r.abnormality !== r.abnormal_flag_text ? '<div class="muted-text">' + escapeHtml(r.abnormality) + '</div>' : '') + '</td>' +
+        '<td class="ref-cell">' + (r.reference_range ? escapeHtml(r.reference_range) : '-') + '</td>' +
+        '<td>' + flagBadge(r.abnormal_flag, r.abnormal_flag_text) + '</td>' +
+        '<td class="desc-cell">' + descHtml + '</td>' +
+        '<td class="ops-cell"><button class="btn ghost small" onclick="gotoTrend(' + r.indicator_id + ')">对比历史</button></td>' +
+        '</tr>';
+    }).join('');
+    table.innerHTML = head + '<tbody>' + rows + '</tbody>';
+  }
+
+  function renderAbnormalPagination() {
+    const el = document.getElementById('abnormalPagination');
+    if (!el) return;
+    if (!state.abnormalTotal) { el.innerHTML = ''; return; }
+    const totalPages = Math.max(1, Math.ceil(state.abnormalTotal / state.abnormalPageSize));
+    el.innerHTML = '<button class="btn ghost small" ' + (state.abnormalPage <= 1 ? 'disabled' : '') + ' onclick="gotoAbnormalPage(' + (state.abnormalPage - 1) + ')">上一页</button>' +
+      '<span>第 ' + state.abnormalPage + ' / ' + totalPages + ' 页 · 共 ' + state.abnormalTotal + ' 条</span>' +
+      '<button class="btn ghost small" ' + (state.abnormalPage >= totalPages ? 'disabled' : '') + ' onclick="gotoAbnormalPage(' + (state.abnormalPage + 1) + ')">下一页</button>';
+  }
+
+  function gotoAbnormalPage(p) {
+    state.abnormalPage = p;
+    loadAbnormalResults();
+  }
+
+  async function loadMemberIndicators(preferId) {
+    if (!state.currentId) return;
+    try {
+      state.memberIndicators = await api('GET', '/api/v1/members/' + state.currentId + '/checkup-indicators') || [];
+    } catch (e) {
+      toast(e.message, true);
+      return;
+    }
+    populateTrendSelect(preferId);
+  }
+
+  function populateTrendSelect(preferId) {
+    const sel = document.getElementById('trendIndicatorSelect');
+    const content = document.getElementById('trendContent');
+    if (!sel || !content) return;
+    const list = state.memberIndicators;
+    if (!list.length) {
+      sel.disabled = true;
+      sel.innerHTML = '<option value="">暂无可对比指标</option>';
+      content.innerHTML = '<div class="empty-state" style="padding:30px 12px">该成员暂无体检指标结果，请先在体检记录中添加指标。</div>';
+      state.trendIndicatorId = null;
+      state.trendData = null;
+      return;
+    }
+    sel.disabled = false;
+    const order = CHECKUP_CATEGORY_OPTIONS.map(([k]) => k);
+    const catLabelMap = {};
+    CHECKUP_CATEGORY_OPTIONS.forEach(([k, v]) => { catLabelMap[k] = v; });
+    const grouped = {};
+    list.forEach(i => {
+      const c = i.category || 'other';
+      if (!grouped[c]) grouped[c] = [];
+      grouped[c].push(i);
+    });
+    const catKeys = order.filter(k => grouped[k]);
+    Object.keys(grouped).forEach(k => { if (catKeys.indexOf(k) < 0) catKeys.push(k); });
+    let html = '';
+    catKeys.forEach(k => {
+      const catText = catLabelMap[k] || (list.find(i => i.category === k).category_text || k);
+      html += '<optgroup label="' + escapeHtml(catText) + '">';
+      grouped[k].forEach(i => {
+        let label = i.name + '（' + i.result_count + '次';
+        if (i.latest_value) label += '，最近 ' + i.latest_value + (i.unit || '');
+        label += '）';
+        html += '<option value="' + i.id + '">' + escapeHtml(label) + '</option>';
+      });
+      html += '</optgroup>';
+    });
+    sel.innerHTML = html;
+    let target = null;
+    if (preferId && list.some(i => i.id === preferId)) target = preferId;
+    if (!target && state.trendIndicatorId && list.some(i => i.id === state.trendIndicatorId)) target = state.trendIndicatorId;
+    if (!target) target = list[0].id;
+    sel.value = String(target);
+    state.trendIndicatorId = target;
+    loadTrend(target);
+  }
+
+  function onTrendIndicatorChange() {
+    const id = Number(document.getElementById('trendIndicatorSelect').value);
+    if (!id) return;
+    state.trendIndicatorId = id;
+    loadTrend(id);
+  }
+
+  function gotoTrend(indicatorId) {
+    state.trendIndicatorId = indicatorId;
+    switchCheckupTab('trend');
+  }
+
+  async function loadTrend(indicatorId) {
+    if (!state.currentId || !indicatorId) return;
+    try {
+      state.trendData = await api('GET', '/api/v1/members/' + state.currentId + '/checkup-indicators/' + indicatorId + '/history');
+      renderTrend();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function parseRefRangeJS(ref) {
+    if (!ref) return { min: null, max: null };
+    const s = String(ref).replace(/,/g, '').trim();
+    let m = s.match(/^(-?\d+(?:\.\d+)?)\s*(?:—|–|−|~|～|至|到|-)\s*(-?\d+(?:\.\d+)?)$/);
+    if (m) {
+      let a = parseFloat(m[1]), b = parseFloat(m[2]);
+      if (a > b) { const t = a; a = b; b = t; }
+      return { min: a, max: b };
+    }
+    m = s.match(/^(?:<|≤|<=)\s*(-?\d+(?:\.\d+)?)$/);
+    if (m) return { min: null, max: parseFloat(m[1]) };
+    m = s.match(/^(?:>|≥|>=)\s*(-?\d+(?:\.\d+)?)$/);
+    if (m) return { min: parseFloat(m[1]), max: null };
+    return { min: null, max: null };
+  }
+
+  function trendFlagColor(flag) {
+    if (flag === 'high' || flag === 'abnormal') return '#dc2626';
+    if (flag === 'low') return '#2563eb';
+    if (flag === 'normal') return '#0f766e';
+    return '#6b7280';
+  }
+
+  function formatNumberLabel(v) {
+    return String(Number(Number(v).toFixed(2)));
+  }
+
+  function formatDelta(d) {
+    if (d === null || d === undefined) return '';
+    return String(Number(Number(d).toFixed(4)));
+  }
+
+  function changeText(p) {
+    if (!p.change || p.change === 'first') return '首次记录';
+    if (p.change === 'up') return '↑ +' + formatDelta(Math.abs(p.delta || 0));
+    if (p.change === 'down') return '↓ -' + formatDelta(Math.abs(p.delta || 0));
+    if (p.change === 'same') return (p.delta !== null && p.delta !== undefined) ? '→ 持平' : '→ 无变化';
+    if (p.change === 'changed') return '文本有变化';
+    return '—';
+  }
+
+  function renderTrendChart(points, indicator) {
+    const numeric = points
+      .filter(p => p.value_numeric !== null && p.value_numeric !== undefined && !Number.isNaN(Number(p.value_numeric)))
+      .map(p => Object.assign({}, p, { v: Number(p.value_numeric) }));
+    if (numeric.length < 2) return '';
+    let refMin = null, refMax = null;
+    for (let i = points.length - 1; i >= 0; i--) {
+      const rr = parseRefRangeJS(points[i].reference_range);
+      if (rr.min !== null || rr.max !== null) { refMin = rr.min; refMax = rr.max; break; }
+    }
+    if (refMin === null && refMax === null) {
+      if (indicator.reference_min !== null && indicator.reference_min !== undefined) refMin = Number(indicator.reference_min);
+      if (indicator.reference_max !== null && indicator.reference_max !== undefined) refMax = Number(indicator.reference_max);
+    }
+    const vals = numeric.map(p => p.v);
+    const extras = vals.slice();
+    if (refMin !== null) extras.push(refMin);
+    if (refMax !== null) extras.push(refMax);
+    let lo = Math.min.apply(null, extras), hi = Math.max.apply(null, extras);
+    if (lo === hi) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * 0.12;
+    const yMin = lo - pad, yMax = hi + pad;
+    const W = 680, H = 240, L = 58, R = 26, T = 26, B = 40;
+    const plotW = W - L - R, plotH = H - T - B;
+    const x = i => L + (numeric.length <= 1 ? plotW / 2 : plotW * i / (numeric.length - 1));
+    const y = v => T + plotH * (1 - (v - yMin) / (yMax - yMin));
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="指标历史趋势图">';
+    for (let i = 0; i <= 4; i++) {
+      const val = yMin + (yMax - yMin) * i / 4;
+      const yy = y(val);
+      svg += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#e5efee" stroke-width="1"/>';
+      svg += '<text x="' + (L - 6) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#6b7280">' + escapeHtml(formatNumberLabel(val)) + '</text>';
+    }
+    if (refMin !== null || refMax !== null) {
+      const topVal = refMax !== null ? Math.min(refMax, yMax) : yMax;
+      const botVal = refMin !== null ? Math.max(refMin, yMin) : yMin;
+      const y1 = y(topVal), y2 = y(botVal);
+      if (y2 > y1) {
+        svg += '<rect x="' + L + '" y="' + y1.toFixed(1) + '" width="' + plotW + '" height="' + (y2 - y1).toFixed(1) + '" fill="#0f766e" opacity="0.07"/>';
+      }
+      if (refMax !== null && refMax <= yMax && refMax >= yMin) {
+        const yy = y(refMax);
+        svg += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#0f766e" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"/>';
+      }
+      if (refMin !== null && refMin <= yMax && refMin >= yMin) {
+        const yy = y(refMin);
+        svg += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#0f766e" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"/>';
+      }
+    }
+    const linePts = numeric.map((p, i) => x(i).toFixed(1) + ',' + y(p.v).toFixed(1)).join(' ');
+    svg += '<polyline points="' + linePts + '" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    numeric.forEach((p, i) => {
+      const cx = x(i), cy = y(p.v);
+      const color = trendFlagColor(p.abnormal_flag);
+      svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (p.abnormal_flag === 'normal' ? 4 : 5) + '" fill="' + color + '" stroke="#fff" stroke-width="1.5"><title>' + escapeHtml(p.exam_date + ' ' + p.value + (p.unit || '')) + '</title></circle>';
+      const labelY = cy < T + 14 ? cy + 16 : cy - 9;
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="600" fill="' + color + '">' + escapeHtml(p.value) + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="10" fill="#6b7280">' + escapeHtml((p.exam_date || '').slice(0, 7)) + '</text>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  function renderTrend() {
+    const box = document.getElementById('trendContent');
+    if (!box) return;
+    const d = state.trendData;
+    if (!d) {
+      box.innerHTML = '<div class="empty-state" style="padding:30px 12px">请选择指标查看历史对比。</div>';
+      return;
+    }
+    const ind = d.indicator || {};
+    const points = d.points || [];
+    const meta = [];
+    if (ind.category_text) meta.push('分类：' + ind.category_text);
+    if (ind.unit) meta.push('单位：' + ind.unit);
+    if (ind.reference_text) meta.push('参考区间：' + ind.reference_text);
+    if (points.length) meta.push('记录 ' + points.length + ' 次');
+    const desc = ind.description ? escapeHtml(ind.description) : '<span class="muted-text">暂无说明，可点击右侧「编辑说明」补充。</span>';
+    const chart = renderTrendChart(points, ind);
+    const legend = chart
+      ? '<div class="trend-legend"><span><i style="background:#0f766e"></i>正常</span><span><i style="background:#dc2626"></i>偏高 / 异常</span><span><i style="background:#2563eb"></i>偏低</span><span>浅色区域为参考区间</span></div>'
+      : '';
+    const bodyRows = points.length ? points.map(p => {
+      const valueCell = escapeHtml(p.value) + (p.unit ? ' <span class="unit">' + escapeHtml(p.unit) + '</span>' : '');
+      return '<tr>' +
+        '<td>' + escapeHtml(p.exam_date) + '<div class="muted-text">' + escapeHtml(p.institution || p.exam_title || '') + '</div></td>' +
+        '<td class="value-cell">' + valueCell + '</td>' +
+        '<td class="ref-cell">' + (p.reference_range ? escapeHtml(p.reference_range) : '-') + '</td>' +
+        '<td>' + flagBadge(p.abnormal_flag, p.abnormal_flag_text) + '</td>' +
+        '<td>' + escapeHtml(changeText(p)) + '</td>' +
+        '<td class="desc-cell">' + (p.abnormality ? escapeHtml(p.abnormality) : '<span class="muted-text">-</span>') + '</td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="6" class="empty-cell">该指标暂无历史检测结果</td></tr>';
+    box.innerHTML = `
+      <div class="trend-card">
+        <div class="trend-head">
+          <div class="trend-name">${escapeHtml(ind.name || '')}</div>
+          ${ind.code ? '<span class="mini-badge">' + escapeHtml(ind.code) + '</span>' : ''}
+        </div>
+        <div class="trend-meta">${escapeHtml(meta.join(' · '))}</div>
+        <div class="trend-desc">
+          <div class="trend-desc-head"><b>相关说明</b><button class="btn ghost small" onclick="editIndicatorDescription()">编辑说明</button></div>
+          <div class="desc-text">${desc}</div>
+        </div>
+        ${chart ? '<div class="trend-chart">' + chart + '</div>' + legend : ''}
+        <div class="result-table-wrap">
+          <table class="result-table">
+            <thead><tr><th>体检日期 / 机构</th><th>结果</th><th>参考区间</th><th>状态</th><th>较上次变化</th><th>异常描述</th></tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function editIndicatorDescription() {
+    const d = state.trendData;
+    if (!d || !d.indicator) return;
+    const cur = d.indicator.description || '';
+    const next = prompt('请输入指标相关说明（留空可清空说明）', cur);
+    if (next === null) return;
+    try {
+      await api('PUT', '/api/v1/checkup-indicators/' + d.indicator.id, { description: next.trim() });
+      toast('指标说明已保存');
+      state.memberIndicators = [];
+      await loadMemberIndicators(state.trendIndicatorId || d.indicator.id);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function getPreviewModalEl() {
+    return document.querySelector('#previewModal .preview-modal');
+  }
+
+  function isPreviewFullscreen() {
+    const el = getPreviewModalEl();
+    return !!el && document.fullscreenElement === el;
+  }
+
+  function setPreviewImageButtonsVisible(visible) {
+    const ids = ['previewZoomOut', 'previewZoomLabel', 'previewZoomIn', 'previewRotateLeft', 'previewRotateRight', 'previewFullscreen'];
+    ids.forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.style.display = visible ? '' : 'none';
+    });
+  }
+
+  const MIN_PREVIEW_ZOOM = 0.25;
+  const MAX_PREVIEW_ZOOM = 5;
+
+  function updatePreviewZoomControls() {
+    const label = document.getElementById('previewZoomLabel');
+    if (label) label.textContent = Math.round(state.previewZoom * 100) + '%';
+    const outBtn = document.getElementById('previewZoomOut');
+    const inBtn = document.getElementById('previewZoomIn');
+    if (outBtn) outBtn.disabled = state.previewZoom <= MIN_PREVIEW_ZOOM + 0.0001;
+    if (inBtn) inBtn.disabled = state.previewZoom >= MAX_PREVIEW_ZOOM - 0.0001;
+  }
+
+  function resetPreviewViewState() {
+    state.previewRotation = 0;
+    state.previewZoom = 1;
+    state.previewIsImage = false;
+    state.previewIsFullscreen = false;
+    state.previewFallbackFullscreen = false;
+    const modalEl = getPreviewModalEl();
+    if (modalEl) modalEl.classList.remove('is-fullscreen');
+    const fsBtn = document.getElementById('previewFullscreen');
+    if (fsBtn) fsBtn.textContent = '全屏';
+    updatePreviewZoomControls();
+    setPreviewImageButtonsVisible(false);
+  }
+
+  function fitPreviewImage() {
+    const img = document.getElementById('previewImage');
+    const stage = document.getElementById('previewStage');
+    const body = document.getElementById('previewBody');
+    if (!img || !stage || !body || !img.naturalWidth || !img.naturalHeight) return;
+    const fullscreen = isPreviewFullscreen() || state.previewFallbackFullscreen;
+    const availW = Math.max(120, body.clientWidth - 8);
+    const availH = fullscreen
+      ? Math.max(120, body.clientHeight - 8)
+      : Math.max(120, window.innerHeight * 0.78 - 8);
+    const rot = ((state.previewRotation % 360) + 360) % 360;
+    const sideways = rot === 90 || rot === 270;
+    const natW = img.naturalWidth;
+    const natH = img.naturalHeight;
+    const scale = sideways
+      ? Math.min(availH / natW, availW / natH)
+      : Math.min(availW / natW, availH / natH);
+    const w = Math.max(1, Math.floor(natW * scale));
+    const h = Math.max(1, Math.floor(natH * scale));
+    const vw = sideways ? h : w;
+    const vh = sideways ? w : h;
+    const z = state.previewZoom || 1;
+    stage.style.width = Math.round(vw * z) + 'px';
+    stage.style.height = Math.round(vh * z) + 'px';
+    img.style.width = Math.round(w * z) + 'px';
+    img.style.height = Math.round(h * z) + 'px';
+    img.style.transform = 'translate(-50%, -50%) rotate(' + rot + 'deg)';
+    updatePreviewZoomControls();
+  }
+
+  function rotatePreviewImage(delta) {
+    if (!state.previewIsImage || !document.getElementById('previewImage')) return;
+    state.previewRotation = ((state.previewRotation + delta) % 360 + 360) % 360;
+    fitPreviewImage();
+  }
+
+  function applyPreviewZoom(nextZoom, anchor) {
+    const img = document.getElementById('previewImage');
+    const stage = document.getElementById('previewStage');
+    const body = document.getElementById('previewBody');
+    if (!state.previewIsImage || !img || !stage || !body) return;
+    const clamped = Math.min(MAX_PREVIEW_ZOOM, Math.max(MIN_PREVIEW_ZOOM, nextZoom));
+    if (Math.abs(clamped - state.previewZoom) < 0.001) {
+      updatePreviewZoomControls();
+      return;
+    }
+    const before = stage.getBoundingClientRect();
+    let nx = 0.5;
+    let ny = 0.5;
+    if (anchor && before.width > 0 && before.height > 0) {
+      nx = (anchor.clientX - before.left) / before.width;
+      ny = (anchor.clientY - before.top) / before.height;
+    }
+    state.previewZoom = clamped;
+    fitPreviewImage();
+    if (anchor) {
+      const after = stage.getBoundingClientRect();
+      body.scrollLeft += after.left + nx * after.width - anchor.clientX;
+      body.scrollTop += after.top + ny * after.height - anchor.clientY;
+    }
+  }
+
+  function zoomPreviewImage(factor) {
+    if (!state.previewIsImage || !document.getElementById('previewImage')) return;
+    const body = document.getElementById('previewBody');
+    const rect = body.getBoundingClientRect();
+    applyPreviewZoom(state.previewZoom * factor, {
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+  }
+
+  function syncPreviewFullscreenState() {
+    const modalEl = getPreviewModalEl();
+    if (!modalEl) return;
+    const active = isPreviewFullscreen() || state.previewFallbackFullscreen;
+    modalEl.classList.toggle('is-fullscreen', active);
+    state.previewIsFullscreen = active;
+    const btn = document.getElementById('previewFullscreen');
+    if (btn) btn.textContent = active ? '退出全屏' : '全屏';
+    fitPreviewImage();
+    requestAnimationFrame(fitPreviewImage);
+    setTimeout(fitPreviewImage, 120);
+  }
+
+  async function togglePreviewFullscreen() {
+    const modalEl = getPreviewModalEl();
+    if (!modalEl) return;
+    if (isPreviewFullscreen()) {
+      try { await document.exitFullscreen(); } catch (e) { /* ignore */ }
+      syncPreviewFullscreenState();
+      return;
+    }
+    if (state.previewFallbackFullscreen) {
+      state.previewFallbackFullscreen = false;
+      syncPreviewFullscreenState();
+      return;
+    }
+    if (modalEl.requestFullscreen) {
+      try {
+        await modalEl.requestFullscreen();
+        syncPreviewFullscreenState();
+        return;
+      } catch (e) { /* 不支持或被拒绝时降级为样式全屏 */ }
+    }
+    state.previewFallbackFullscreen = true;
+    syncPreviewFullscreenState();
+  }
+
+  function openAttachmentPreview(event, el) {
+    if (event) event.preventDefault();
+    const previewUrl = el.getAttribute('data-preview-url') || el.getAttribute('href') || '';
+    const downloadUrl = el.getAttribute('data-download-url') || '';
+    const fileType = (el.getAttribute('data-file-type') || '').toLowerCase();
+    const fileName = el.getAttribute('data-file-name') || '附件';
+    const isImage = fileType.indexOf('image/') === 0;
+
+    const modalEl = getPreviewModalEl();
+    if (modalEl && document.fullscreenElement === modalEl) {
+      try {
+        const p = document.exitFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* ignore */ }
+    }
+    resetPreviewViewState();
+    state.previewRotation = 0;
+    state.previewIsImage = isImage;
+    setPreviewImageButtonsVisible(isImage);
+
+    document.getElementById('previewTitle').textContent = fileName;
+    document.getElementById('previewOpenNew').href = previewUrl;
+    document.getElementById('previewDownload').href = downloadUrl;
+    const body = document.getElementById('previewBody');
+    if (isImage) {
+      body.innerHTML = '<div class="preview-stage" id="previewStage">' +
+        '<img id="previewImage" src="' + escapeHtml(previewUrl) + '" alt="' + escapeHtml(fileName) + '" /></div>';
+      const img = document.getElementById('previewImage');
+      img.addEventListener('load', fitPreviewImage);
+      if (img.complete && img.naturalWidth > 0) fitPreviewImage();
+    } else if (fileType === 'application/pdf') {
+      body.innerHTML = '<iframe src="' + escapeHtml(previewUrl) + '" title="' + escapeHtml(fileName) + '"></iframe>';
+    } else {
+      body.innerHTML = '<div class="preview-tip">暂不支持预览该类型文件，请下载查看</div>';
+    }
+    document.getElementById('previewModal').classList.add('show');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('show');
+    if (id === 'previewModal') {
+      const modalEl = getPreviewModalEl();
+      if (modalEl && document.fullscreenElement === modalEl) {
+        try {
+          const p = document.exitFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        } catch (e) { /* ignore */ }
+      }
+      state.previewFallbackFullscreen = false;
+      resetPreviewViewState();
+      document.getElementById('previewBody').innerHTML = '';
+    }
+    if (id === 'deleteMemberModal') {
+      resetDeleteMemberModal();
+    }
+  }
+
+  document.querySelectorAll('.modal-mask').forEach(mask => {
+    mask.addEventListener('click', e => { if (e.target === mask) closeModal(mask.id); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (document.fullscreenElement) return;
+      document.querySelectorAll('.modal-mask.show').forEach(m => closeModal(m.id));
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) state.previewFallbackFullscreen = false;
+    syncPreviewFullscreenState();
+  });
+  window.addEventListener('resize', () => {
+    const modal = document.getElementById('previewModal');
+    if (modal && modal.classList.contains('show') && state.previewIsImage) fitPreviewImage();
+  });
+  document.getElementById('previewBody').addEventListener('wheel', e => {
+    if (!state.previewIsImage || e.deltaY === 0) return;
+    const modal = document.getElementById('previewModal');
+    if (!modal || !modal.classList.contains('show')) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+    applyPreviewZoom(state.previewZoom * factor, { clientX: e.clientX, clientY: e.clientY });
+  }, { passive: false });
+
+  initApp();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# 运行期产生的本地数据，包含个人健康信息，请勿提交到版本库
+data/
+bin/
+*.db
+.env
+.DS_Store
+
+# 本地个人资料与 AI/截图产物
+.trae/
+.screenshots/
+scripts/import_records.py
+scripts/import_checkups.py
+__pycache__/
