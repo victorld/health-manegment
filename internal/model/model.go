@@ -8,11 +8,11 @@ import (
 
 // 成员与本人关系枚举
 const (
-	RelationSelf    = "self"
-	RelationSpouse  = "spouse"
-	RelationParent  = "parent"
-	RelationChild   = "child"
-	RelationOther   = "other"
+	RelationSelf   = "self"
+	RelationSpouse = "spouse"
+	RelationParent = "parent"
+	RelationChild  = "child"
+	RelationOther  = "other"
 )
 
 // RelationText 关系英文枚举到中文文案的映射
@@ -126,50 +126,51 @@ type Member struct {
 
 // MedicalRecord 病历记录，属于某个成员
 type MedicalRecord struct {
-	ID                    uint           `gorm:"primaryKey" json:"id"`
-	MemberID              uint           `gorm:"not null;index;index:idx_member_visit,priority:1" json:"member_id"`
-	RecordType            string         `gorm:"size:30;not null;index" json:"record_type"`
-	VisitType             string         `gorm:"size:20;not null;default:outpatient" json:"visit_type"`
-	Title                 string         `gorm:"size:120;not null" json:"title"`
-	VisitDate             time.Time      `gorm:"not null;index:idx_member_visit,priority:2" json:"visit_date"`
-	Hospital              string         `gorm:"size:120" json:"hospital"`
-	Department            string         `gorm:"size:60" json:"department"`
-	Doctor                string         `gorm:"size:60" json:"doctor"`
-	MedicalRecordNo       string         `gorm:"size:60" json:"medical_record_no"`
-	ChiefComplaint        string         `gorm:"type:text" json:"chief_complaint"`
-	PresentIllness        string         `gorm:"type:text" json:"present_illness"`
-	PastHistory           string         `gorm:"type:text" json:"past_history"`
-	AllergyHistory        string         `gorm:"type:text" json:"allergy_history"`
-	PhysicalExam          string         `gorm:"type:text" json:"physical_exam"`
-	AuxiliaryExam         string         `gorm:"type:text" json:"auxiliary_exam"`
-	Diagnosis             string         `gorm:"type:text" json:"diagnosis"`
-	Treatment             string         `gorm:"type:text" json:"treatment"`
-	Advice                string         `gorm:"type:text" json:"advice"`
-	TreatmentResult       string         `gorm:"type:text" json:"treatment_result"`
-	TotalAmount           *float64       `json:"total_amount"`
-	InsurancePayment      *float64       `json:"insurance_payment"`
-	PersonalAccountPayment *float64      `json:"personal_account_payment"`
-	CashPayment           *float64       `json:"cash_payment"`
-	SelfExpense           *float64       `json:"self_expense"`
-	SelfPay               *float64       `json:"self_pay"`
-	Notes                 string         `gorm:"type:text" json:"notes"`
-	CreatedAt             time.Time      `json:"created_at"`
-	UpdatedAt             time.Time      `json:"updated_at"`
-	DeletedAt             gorm.DeletedAt `gorm:"index" json:"-"`
-	Attachments           []Attachment   `gorm:"foreignKey:RecordID" json:"attachments"`
+	ID                     uint           `gorm:"primaryKey" json:"id"`
+	MemberID               uint           `gorm:"not null;index;index:idx_member_visit,priority:1" json:"member_id"`
+	RecordType             string         `gorm:"size:30;not null;index" json:"record_type"`
+	VisitType              string         `gorm:"size:20;not null;default:outpatient" json:"visit_type"`
+	Title                  string         `gorm:"size:120;not null" json:"title"`
+	VisitDate              time.Time      `gorm:"not null;index:idx_member_visit,priority:2" json:"visit_date"`
+	Hospital               string         `gorm:"size:120" json:"hospital"`
+	Department             string         `gorm:"size:60" json:"department"`
+	Doctor                 string         `gorm:"size:60" json:"doctor"`
+	MedicalRecordNo        string         `gorm:"size:60" json:"medical_record_no"`
+	ChiefComplaint         string         `gorm:"type:text" json:"chief_complaint"`
+	PresentIllness         string         `gorm:"type:text" json:"present_illness"`
+	PastHistory            string         `gorm:"type:text" json:"past_history"`
+	AllergyHistory         string         `gorm:"type:text" json:"allergy_history"`
+	PhysicalExam           string         `gorm:"type:text" json:"physical_exam"`
+	AuxiliaryExam          string         `gorm:"type:text" json:"auxiliary_exam"`
+	Diagnosis              string         `gorm:"type:text" json:"diagnosis"`
+	Treatment              string         `gorm:"type:text" json:"treatment"`
+	Advice                 string         `gorm:"type:text" json:"advice"`
+	TreatmentResult        string         `gorm:"type:text" json:"treatment_result"`
+	TotalAmount            *float64       `json:"total_amount"`
+	InsurancePayment       *float64       `json:"insurance_payment"`
+	PersonalAccountPayment *float64       `json:"personal_account_payment"`
+	CashPayment            *float64       `json:"cash_payment"`
+	SelfExpense            *float64       `json:"self_expense"`
+	SelfPay                *float64       `json:"self_pay"`
+	Notes                  string         `gorm:"type:text" json:"notes"`
+	CreatedAt              time.Time      `json:"created_at"`
+	UpdatedAt              time.Time      `json:"updated_at"`
+	DeletedAt              gorm.DeletedAt `gorm:"index" json:"-"`
+	Attachments            []Attachment   `gorm:"foreignKey:RecordID" json:"attachments"`
 }
 
 // Attachment 病历附件，文件保存在本地磁盘
 type Attachment struct {
-	ID        uint      `gorm:"primaryKey" json:"id"`
-	RecordID  uint      `gorm:"not null;index" json:"record_id"`
-	MemberID  uint      `gorm:"not null;index" json:"member_id"`
-	Category  string    `gorm:"size:30;not null;default:other;index" json:"category"`
-	FileName  string    `gorm:"size:255;not null" json:"file_name"`
-	FilePath  string    `gorm:"size:255;not null" json:"file_path"`
-	FileType  string    `gorm:"size:100;not null" json:"file_type"`
-	FileSize  int64     `gorm:"not null" json:"file_size"`
-	CreatedAt time.Time `json:"created_at"`
+	ID            uint      `gorm:"primaryKey" json:"id"`
+	RecordID      uint      `gorm:"not null;index" json:"record_id"`
+	MemberID      uint      `gorm:"not null;index" json:"member_id"`
+	Category      string    `gorm:"size:30;not null;default:other;index" json:"category"`
+	InvoiceAmount *float64  `json:"invoice_amount"`
+	FileName      string    `gorm:"size:255;not null" json:"file_name"`
+	FilePath      string    `gorm:"size:255;not null" json:"file_path"`
+	FileType      string    `gorm:"size:100;not null" json:"file_type"`
+	FileSize      int64     `gorm:"not null" json:"file_size"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 // 账号状态枚举
@@ -206,15 +207,15 @@ type Session struct {
 
 // 体检指标分类枚举
 const (
-	CheckupCatGeneral     = "general"
-	CheckupCatBlood       = "blood_routine"
-	CheckupCatBiochem     = "biochemistry"
-	CheckupCatUrine       = "urinalysis"
-	CheckupCatTumor       = "tumor_marker"
-	CheckupCatImaging     = "imaging"
-	CheckupCatCardio      = "cardio"
-	CheckupCatClinical    = "clinical"
-	CheckupCatOther       = "other"
+	CheckupCatGeneral  = "general"
+	CheckupCatBlood    = "blood_routine"
+	CheckupCatBiochem  = "biochemistry"
+	CheckupCatUrine    = "urinalysis"
+	CheckupCatTumor    = "tumor_marker"
+	CheckupCatImaging  = "imaging"
+	CheckupCatCardio   = "cardio"
+	CheckupCatClinical = "clinical"
+	CheckupCatOther    = "other"
 )
 
 // CheckupCategoryOrder 体检分类展示顺序

@@ -179,14 +179,15 @@ type summaryData struct {
 }
 
 type attachmentData struct {
-	ID           uint   `json:"id"`
-	FileName     string `json:"file_name"`
-	FileType     string `json:"file_type"`
-	FileSize     int64  `json:"file_size"`
-	Category     string `json:"category"`
-	CategoryText string `json:"category_text"`
-	DownloadURL  string `json:"download_url"`
-	PreviewURL   string `json:"preview_url"`
+	ID            uint     `json:"id"`
+	FileName      string   `json:"file_name"`
+	FileType      string   `json:"file_type"`
+	FileSize      int64    `json:"file_size"`
+	Category      string   `json:"category"`
+	CategoryText  string   `json:"category_text"`
+	InvoiceAmount *float64 `json:"invoice_amount"`
+	DownloadURL   string   `json:"download_url"`
+	PreviewURL    string   `json:"preview_url"`
 }
 
 type accountData struct {
@@ -599,6 +600,33 @@ func TestAttachmentLifecycle(t *testing.T) {
 	invAtts := decodeData[[]attachmentData](t, invResp.Data)
 	if len(invAtts) != 1 || invAtts[0].Category != "invoice" || invAtts[0].CategoryText != "发票" {
 		t.Fatalf("附件分类返回异常: %+v", invAtts)
+	}
+	// 发票附件可记录/清除发票金额
+	invAmountPath := fmt.Sprintf("/api/v1/attachments/%d/invoice-amount", invAtts[0].ID)
+	savedInv := decodeData[attachmentData](t, env.mustOK("PUT", invAmountPath, map[string]any{"invoice_amount": 123.456}))
+	if savedInv.InvoiceAmount == nil || *savedInv.InvoiceAmount != 123.46 {
+		t.Fatalf("发票金额保存异常: %+v", savedInv)
+	}
+	rawInvDetail := env.mustOK("GET", fmt.Sprintf("/api/v1/records/%d", rec.ID), nil)
+	invDetail := decodeData[recordData](t, rawInvDetail)
+	var invFromDetail *float64
+	for _, a := range invDetail.Attachments {
+		if a.ID == invAtts[0].ID {
+			invFromDetail = a.InvoiceAmount
+		}
+	}
+	if invFromDetail == nil || *invFromDetail != 123.46 {
+		t.Fatalf("病历详情应返回发票金额 123.46，实际 %+v", invFromDetail)
+	}
+	env.mustStatus("PUT", invAmountPath, map[string]any{"invoice_amount": -1}, http.StatusBadRequest)
+	env.mustStatus("PUT", fmt.Sprintf("/api/v1/attachments/%d/invoice-amount", att.ID), map[string]any{"invoice_amount": 10}, http.StatusBadRequest)
+	noAuthRec, _ := env.doWithoutAuth("PUT", invAmountPath, map[string]any{"invoice_amount": 10})
+	if noAuthRec.Code != http.StatusUnauthorized {
+		t.Fatalf("未登录记录发票金额应返回 401，实际 %d", noAuthRec.Code)
+	}
+	clearedInv := decodeData[attachmentData](t, env.mustOK("PUT", invAmountPath, map[string]any{"invoice_amount": nil}))
+	if clearedInv.InvoiceAmount != nil {
+		t.Fatalf("清除发票金额后应为 null，实际 %+v", clearedInv.InvoiceAmount)
 	}
 	// 非法分类应返回 400 且不落库
 	badCatRec, _ := env.uploadWithCategory(rec.ID, "bad_category", uploadFile{name: "非法分类.png", content: pngBytes})

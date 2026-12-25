@@ -61,17 +61,18 @@ func calcBMI(heightCM, weightKG *float64) *float64 {
 
 // AttachmentDTO 附件返回结构
 type AttachmentDTO struct {
-	ID           uint      `json:"id"`
-	RecordID     uint      `json:"record_id"`
-	MemberID     uint      `json:"member_id"`
-	Category     string    `json:"category"`
-	CategoryText string    `json:"category_text"`
-	FileName     string    `json:"file_name"`
-	FileType     string    `json:"file_type"`
-	FileSize     int64     `json:"file_size"`
-	DownloadURL  string    `json:"download_url"`
-	PreviewURL   string    `json:"preview_url"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID            uint      `json:"id"`
+	RecordID      uint      `json:"record_id"`
+	MemberID      uint      `json:"member_id"`
+	Category      string    `json:"category"`
+	CategoryText  string    `json:"category_text"`
+	InvoiceAmount *float64  `json:"invoice_amount"`
+	FileName      string    `json:"file_name"`
+	FileType      string    `json:"file_type"`
+	FileSize      int64     `json:"file_size"`
+	DownloadURL   string    `json:"download_url"`
+	PreviewURL    string    `json:"preview_url"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 // RecordDTO 病历返回结构
@@ -173,17 +174,18 @@ func toAttachmentDTO(a *model.Attachment) AttachmentDTO {
 		categoryText = category
 	}
 	return AttachmentDTO{
-		ID:           a.ID,
-		RecordID:     a.RecordID,
-		MemberID:     a.MemberID,
-		Category:     category,
-		CategoryText: categoryText,
-		FileName:     a.FileName,
-		FileType:     a.FileType,
-		FileSize:     a.FileSize,
-		DownloadURL:  fmt.Sprintf("/api/v1/attachments/%d/download", a.ID),
-		PreviewURL:   fmt.Sprintf("/api/v1/attachments/%d/preview", a.ID),
-		CreatedAt:    a.CreatedAt.In(shanghai),
+		ID:            a.ID,
+		RecordID:      a.RecordID,
+		MemberID:      a.MemberID,
+		Category:      category,
+		CategoryText:  categoryText,
+		InvoiceAmount: a.InvoiceAmount,
+		FileName:      a.FileName,
+		FileType:      a.FileType,
+		FileSize:      a.FileSize,
+		DownloadURL:   fmt.Sprintf("/api/v1/attachments/%d/download", a.ID),
+		PreviewURL:    fmt.Sprintf("/api/v1/attachments/%d/preview", a.ID),
+		CreatedAt:     a.CreatedAt.In(shanghai),
 	}
 }
 

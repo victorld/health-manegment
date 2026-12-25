@@ -84,6 +84,7 @@ func New(cfg *config.Config, db *gorm.DB) *gin.Engine {
 
 		auth.GET("/attachments/:id/preview", attachmentHandler.Preview)
 		auth.GET("/attachments/:id/download", attachmentHandler.Download)
+		auth.PUT("/attachments/:id/invoice-amount", attachmentHandler.UpdateInvoiceAmount)
 		auth.DELETE("/attachments/:id", attachmentHandler.Delete)
 
 		// 体检记录模块

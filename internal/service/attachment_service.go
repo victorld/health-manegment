@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -74,7 +75,6 @@ func (s *AttachmentService) Upload(recordID uint, files []*multipart.FileHeader,
 		return nil, apperr.BadRequest(fmt.Sprintf("单次最多上传 %d 个文件", maxFilesPerUpload))
 	}
 
-	dtos := make([]AttachmentDTO, 0, len(files))
 	created := make([]*model.Attachment, 0, len(files))
 	for _, fh := range files {
 		att, err := s.saveFile(rec, fh, category)
@@ -87,6 +87,9 @@ func (s *AttachmentService) Upload(recordID uint, files []*multipart.FileHeader,
 			return nil, err
 		}
 		created = append(created, att)
+	}
+	dtos := make([]AttachmentDTO, 0, len(created))
+	for _, att := range created {
 		dtos = append(dtos, toAttachmentDTO(att))
 	}
 	return dtos, nil
@@ -202,4 +205,33 @@ func (s *AttachmentService) Delete(id uint) error {
 		return err
 	}
 	return nil
+}
+
+// UpdateInvoiceAmount 记录或清除发票附件金额
+func (s *AttachmentService) UpdateInvoiceAmount(id uint, amount *float64) (*AttachmentDTO, error) {
+	att, err := s.attachments.FindByID(id)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, apperr.NotFound("附件不存在")
+		}
+		return nil, err
+	}
+	if att.Category != model.AttachInvoice {
+		return nil, apperr.BadRequest("仅发票附件可记录发票金额")
+	}
+	var normalized *float64
+	if amount != nil {
+		v := *amount
+		if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+			return nil, apperr.BadRequest("发票金额必须为不小于 0 的数字")
+		}
+		v = math.Round(v*100) / 100
+		normalized = &v
+	}
+	if err := s.attachments.UpdateInvoiceAmount(att.ID, normalized); err != nil {
+		return nil, err
+	}
+	att.InvoiceAmount = normalized
+	dto := toAttachmentDTO(att)
+	return &dto, nil
 }

@@ -91,3 +91,26 @@ func (h *AttachmentHandler) Delete(c *gin.Context) {
 	}
 	OK(c, gin.H{"deleted": true})
 }
+
+type updateInvoiceAmountRequest struct {
+	InvoiceAmount *float64 `json:"invoice_amount"`
+}
+
+// UpdateInvoiceAmount 记录或清除发票附件金额
+func (h *AttachmentHandler) UpdateInvoiceAmount(c *gin.Context) {
+	id, ok := parseIDParam(c)
+	if !ok {
+		return
+	}
+	var req updateInvoiceAmountRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		Fail(c, apperr.BadRequest("发票金额参数格式错误"))
+		return
+	}
+	dto, err := h.svc.UpdateInvoiceAmount(id, req.InvoiceAmount)
+	if err != nil {
+		Fail(c, err)
+		return
+	}
+	OK(c, dto)
+}

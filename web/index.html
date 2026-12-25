@@ -191,6 +191,20 @@
     border: none; background: transparent; color: #94a3b8; font-size: 13px; padding: 0 0 0 2px;
   }
   .att button:hover { color: var(--danger); }
+  .att-amount {
+    display: inline-flex; align-items: center; gap: 2px;
+    padding-left: 6px; margin-left: 2px;
+    border-left: 1px dashed var(--border);
+    color: var(--muted); font-size: 12px;
+  }
+  .att-amount-symbol { font-size: 12px; }
+  .att-amount-input {
+    width: 72px; border: 1px solid transparent; border-radius: 6px;
+    padding: 1px 4px; font-size: 12px; color: var(--text);
+    background: #f8fbfb; text-align: right;
+  }
+  .att-amount-input:focus { outline: none; border-color: var(--primary); background: #fff; }
+  .att-amount-input::placeholder { color: #9ca3af; }
   .attachment-groups { display: grid; gap: 8px; margin-top: 10px; }
   .attachment-group {
     border: 1px solid var(--border); border-radius: 10px;
@@ -365,8 +379,66 @@
   .main-tab:hover { border-color: var(--primary); color: var(--primary-dark); }
   .main-tab.active { background: var(--primary-soft); color: var(--primary-dark); border-color: #99f6e4; }
   .checkup-tabs { margin-bottom: 14px; }
-  .checkup-layout { display: grid; grid-template-columns: 252px 1fr; gap: 16px; align-items: start; }
-  .exam-list { display: flex; flex-direction: column; gap: 8px; max-height: 760px; overflow: auto; padding-right: 2px; }
+  .checkup-split { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .checkup-split.collapsed { grid-template-columns: minmax(0, 1fr); }
+  .checkup-split.collapsed .split-side { display: none; }
+  .split-side {
+    border: 1px solid var(--border); border-radius: 12px; background: #f8fbfb;
+    padding: 10px; min-width: 0;
+  }
+  .split-side-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .side-collapse-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    border-radius: 8px; padding: 3px 8px; font-size: 11px; cursor: pointer;
+  }
+  .side-collapse-btn:hover { color: var(--primary-dark); border-color: var(--primary); background: var(--primary-soft); }
+  .split-main { min-width: 0; }
+  .split-expand-btn { display: none; margin-bottom: 10px; }
+  .checkup-split.collapsed .split-expand-btn { display: inline-flex; align-items: center; }
+  .side-search {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; font-size: 12px; background: #fff; outline: none; margin-bottom: 8px;
+  }
+  .side-search:focus { border-color: var(--primary); }
+  .side-filters { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .side-filters select {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; font-size: 12px; background: #fff; outline: none;
+  }
+  .side-filters select:focus { border-color: var(--primary); }
+  .side-filters .side-search { margin-bottom: 0; }
+  .side-filters .side-check {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text); cursor: pointer;
+  }
+  .ind-filter-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ind-filter-badges { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .ind-filter-latest {
+    font-size: 11px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .exam-list { display: flex; flex-direction: column; gap: 8px; max-height: 680px; overflow: auto; padding-right: 2px; }
+  .ind-filter-list { display: flex; flex-direction: column; gap: 8px; max-height: 680px; overflow: auto; padding-right: 2px; }
+  .ind-filter-group-title {
+    font-size: 11px; color: var(--muted); font-weight: 600;
+    padding: 4px 4px 0; margin-top: 2px;
+  }
+  .ind-filter-item {
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+    cursor: pointer; background: #fff; transition: border-color .15s, background .15s;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+  }
+  .ind-filter-item:hover { border-color: var(--primary); }
+  .ind-filter-item.active { border-color: var(--primary); background: var(--primary-soft); }
+  .ind-filter-item .ind-filter-name {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .ind-filter-item .ind-filter-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .ind-filter-item .ind-filter-meta.abnormal { color: #b91c1c; font-weight: 600; }
   .exam-item {
     border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
     cursor: pointer; background: #fcfefe; transition: border-color .15s, background .15s;
@@ -411,19 +483,30 @@
   .result-toolbar .filter-count { font-size: 12px; color: var(--muted); margin-left: 2px; }
   .result-toolbar .push-right { margin-left: auto; }
   .result-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-  .result-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+  .result-table { border-collapse: collapse; font-size: 13px; table-layout: fixed; }
   .result-table th {
-    text-align: left; font-size: 12px; color: var(--muted); font-weight: 600;
-    background: #f8fbfb; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    position: relative; text-align: left; font-size: 12px; color: var(--muted); font-weight: 600;
+    background: #f8fbfb; padding: 9px 14px 9px 10px; border-bottom: 1px solid var(--border);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .result-table td { padding: 9px 10px; border-bottom: 1px solid #eef3f2; vertical-align: top; }
+  .result-table td { padding: 9px 10px; border-bottom: 1px solid #eef3f2; vertical-align: top; overflow-wrap: anywhere; }
   .result-table tr:last-child td { border-bottom: none; }
   .result-table .ind-name { font-weight: 600; color: var(--text); }
   .result-table .ind-code { font-size: 11px; color: var(--muted); margin-top: 2px; word-break: break-all; }
-  .result-table .value-cell { font-weight: 600; white-space: nowrap; }
+  .result-table .value-cell { font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
   .result-table .unit { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 2px; }
-  .result-table .ref-cell { color: var(--muted); font-size: 12px; white-space: nowrap; }
-  .result-table .desc-cell { max-width: 340px; }
+  .result-table .ref-cell { color: var(--muted); font-size: 12px; white-space: normal; }
+  .result-table .desc-cell { max-width: none; }
+  .col-resizer {
+    position: absolute; top: 0; right: 0; width: 8px; height: 100%;
+    cursor: col-resize; user-select: none; touch-action: none; z-index: 2;
+  }
+  .col-resizer::after {
+    content: ""; position: absolute; top: 6px; bottom: 6px; right: 3px;
+    width: 2px; border-radius: 2px; background: transparent;
+  }
+  .col-resizer:hover::after, .col-resizer.dragging::after { background: var(--primary); }
+  body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-select: none !important; }
   .result-table .desc-text {
     font-size: 12px; color: #4b5563; line-height: 1.6;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -475,9 +558,11 @@
     .topbar { padding: 12px 16px; }
     .brand p { display: none; }
     .account-create { grid-template-columns: 1fr; }
-    .checkup-layout { grid-template-columns: 1fr; }
+    .checkup-split { grid-template-columns: 1fr; }
+    .checkup-split.collapsed { grid-template-columns: 1fr; }
     .exam-list { flex-direction: row; overflow-x: auto; max-height: none; }
-    .exam-item { min-width: 190px; }
+    .exam-list .exam-item { min-width: 190px; flex: 0 0 auto; }
+    .ind-filter-list { max-height: 280px; }
     .result-toolbar .push-right { margin-left: 0; }
   }
 </style>
@@ -554,7 +639,7 @@
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button class="btn ghost small" onclick="openMemberModal(currentSummary)">编辑资料</button>
+              <button class="btn ghost small" onclick="openMemberModal(state.summary)">编辑资料</button>
               <button class="btn danger small" onclick="openDeleteMemberModal()">删除成员</button>
             </div>
           </div>
@@ -600,54 +685,58 @@
           </div>
           <div class="main-tabs checkup-tabs" id="checkupSubTabs">
             <button type="button" class="main-tab active" id="checkupTabExams" onclick="switchCheckupTab('exams')">体检明细</button>
-            <button type="button" class="main-tab" id="checkupTabAbnormal" onclick="switchCheckupTab('abnormal')">异常指标</button>
-            <button type="button" class="main-tab" id="checkupTabTrend" onclick="switchCheckupTab('trend')">历史对比</button>
+            <button type="button" class="main-tab" id="checkupTabTrend" onclick="switchCheckupTab('trend')">指标分析</button>
           </div>
 
           <div id="checkupExamsPanel">
-            <div class="checkup-layout">
-              <div class="exam-list" id="checkupList"></div>
-              <div class="exam-detail" id="checkupDetail">
-                <div class="empty-state" style="padding:30px 12px">请选择左侧体检记录查看指标明细。</div>
+            <div class="checkup-split" id="examSplit">
+              <aside class="split-side">
+                <div class="split-side-head">
+                  <span>体检列表</span>
+                  <button type="button" class="side-collapse-btn" onclick="toggleCheckupSide('exams')">‹ 收起</button>
+                </div>
+                <div class="exam-list" id="checkupList"></div>
+              </aside>
+              <div class="split-main">
+                <button type="button" class="btn ghost small split-expand-btn" onclick="toggleCheckupSide('exams')">› 展开体检列表</button>
+                <div class="exam-detail" id="checkupDetail">
+                  <div class="empty-state" style="padding:30px 12px">请选择左侧体检记录查看指标明细。</div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div id="checkupAbnormalPanel" style="display:none">
-            <div class="result-toolbar">
-              <select id="abnormalCategoryFilter" onchange="resetAbnormalAndLoad()">
-                <option value="">全部分类</option>
-                <option value="general">一般检查</option>
-                <option value="blood_routine">血常规</option>
-                <option value="biochemistry">生化检验</option>
-                <option value="urinalysis">尿常规</option>
-                <option value="tumor_marker">肿瘤标志物</option>
-                <option value="imaging">影像检查</option>
-                <option value="cardio">心电图</option>
-                <option value="clinical">临床检查</option>
-                <option value="other">其他</option>
-              </select>
-              <select id="abnormalExamFilter" onchange="resetAbnormalAndLoad()">
-                <option value="">全部体检</option>
-              </select>
-              <input id="abnormalKeyword" placeholder="搜索指标 / 结果 / 说明" onkeydown="if(event.key==='Enter') resetAbnormalAndLoad()" />
-              <button class="btn ghost small" onclick="resetAbnormalAndLoad()">搜索</button>
-              <button class="btn ghost small" onclick="resetAbnormalFilters()">重置</button>
-              <span class="filter-count" id="abnormalCount"></span>
-            </div>
-            <div class="result-table-wrap">
-              <table class="result-table" id="abnormalResults"></table>
-            </div>
-            <div class="pagination" id="abnormalPagination"></div>
-          </div>
-
           <div id="checkupTrendPanel" style="display:none">
-            <div class="trend-toolbar">
-              <label for="trendIndicatorSelect">选择指标</label>
-              <select id="trendIndicatorSelect" onchange="onTrendIndicatorChange()"></select>
-            </div>
-            <div id="trendContent">
-              <div class="empty-state" style="padding:30px 12px">该成员暂无可对比的体检指标。</div>
+            <div class="checkup-split" id="trendSplit">
+              <aside class="split-side">
+                <div class="split-side-head">
+                  <span>指标列表</span>
+                  <button type="button" class="side-collapse-btn" onclick="toggleCheckupSide('trend')">‹ 收起</button>
+                </div>
+                <div class="side-filters">
+                  <label class="checkup-check side-check"><input type="checkbox" id="trendOnlyAbnormal" onchange="onTrendFilterChange()" /> 仅看异常指标 <span id="trendAbnormalCount" class="mini-badge abnormal">0</span></label>
+                  <select id="trendCategoryFilter" onchange="onTrendFilterChange()"></select>
+                  <select id="trendExamFilter" onchange="onTrendFilterChange()">
+                    <option value="">全部体检</option>
+                  </select>
+                  <input id="trendIndicatorSearch" class="side-search" placeholder="搜索指标名称 / 编码" oninput="onTrendSearchInput()" />
+                </div>
+                <div class="muted-text" id="trendIndicatorSummary" style="padding:0 2px 6px"></div>
+                <div class="ind-filter-list" id="trendIndicatorList"></div>
+              </aside>
+              <div class="split-main">
+                <button type="button" class="btn ghost small split-expand-btn" onclick="toggleCheckupSide('trend')">› 展开指标列表</button>
+                <div class="trend-toolbar" id="trendHistoryToolbar" style="display:none">
+                  <label for="trendHistoryExamFilter">体检筛选</label>
+                  <select id="trendHistoryExamFilter" onchange="onTrendHistoryFilterChange()">
+                    <option value="">全部体检</option>
+                  </select>
+                  <span class="filter-count" id="trendHistoryCount"></span>
+                </div>
+                <div id="trendContent">
+                  <div class="empty-state" style="padding:30px 12px">该成员暂无可对比的体检指标。</div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -830,18 +919,18 @@
     </div>
   </div>
 
-  <!-- 删除成员确认弹窗 -->
-  <div class="modal-mask" id="deleteMemberModal">
+  <!-- 通用删除确认弹窗 -->
+  <div class="modal-mask" id="deleteConfirmModal">
     <div class="modal confirm-modal">
-      <h3>删除成员</h3>
-      <div class="confirm-warn" id="deleteMemberWarn"></div>
+      <h3 id="deleteConfirmTitle">确认删除</h3>
+      <div class="confirm-warn" id="deleteConfirmWarn"></div>
       <div class="form-item">
-        <label>请输入成员姓名「<span id="deleteMemberNameTip"></span>」以确认删除</label>
-        <input id="deleteConfirmInput" autocomplete="off" oninput="onDeleteConfirmInput()" />
+        <label>请输入「<span id="deleteConfirmPhrase"></span>」以确认删除</label>
+        <input id="deleteConfirmInput" autocomplete="off" oninput="onDeleteConfirmInput()" onkeydown="if(event.key==='Enter' && !document.getElementById('deleteConfirmBtn').disabled) confirmDeleteAction()" />
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn ghost" onclick="closeModal('deleteMemberModal')">取消</button>
-        <button type="button" class="btn danger-solid" id="deleteConfirmBtn" disabled onclick="confirmDeleteMember()">确认删除</button>
+        <button type="button" class="btn ghost" onclick="closeModal('deleteConfirmModal')">取消</button>
+        <button type="button" class="btn danger-solid" id="deleteConfirmBtn" disabled onclick="confirmDeleteAction()">确认删除</button>
       </div>
     </div>
   </div>
@@ -946,14 +1035,14 @@
     checkupFilter: { abnormal: false, category: '', keyword: '' },
     memberIndicators: [],
     allIndicators: [],
-    abnormalResults: [],
-    abnormalTotal: 0,
-    abnormalPage: 1,
-    abnormalPageSize: 100,
-    abnormalFilter: { category: '', keyword: '', exam_id: '' },
     trendIndicatorId: null,
     trendData: null,
+    trendFilter: { abnormalOnly: false, category: '', examId: '', keyword: '' },
+    trendExamIndicatorIds: {},
+    trendExamMemberId: null,
+    trendHistoryExamId: '',
     editingResultId: null,
+    sideCollapsed: { exams: false, trend: false },
   };
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -1151,15 +1240,17 @@
     }
   }
 
-  async function deleteAccount(id) {
-    if (!confirm('确定删除该账号吗？删除后该账号将无法登录。')) return;
-    try {
-      await api('DELETE', '/api/v1/accounts/' + id);
-      toast('账号已删除');
-      await loadAccounts();
-    } catch (e) {
-      toast(e.message, true);
-    }
+  function deleteAccount(id) {
+    openDeleteConfirm({
+      title: '删除账号',
+      warning: '确定删除该账号吗？删除后该账号将无法登录。',
+      phrase: '删除账号',
+      action: async () => {
+        await api('DELETE', '/api/v1/accounts/' + id);
+        toast('账号已删除');
+        await loadAccounts();
+      },
+    });
   }
 
   function yearToday() {
@@ -1335,22 +1426,28 @@
     }
   }
 
-  function openDeleteMemberModal() {
-    if (!state.currentId || !state.summary) return;
-    const name = state.summary.name || '';
-    state.deleteTarget = { id: state.currentId, name: name };
-    document.getElementById('deleteMemberWarn').textContent =
-      '确定删除「' + name + '」的档案吗？其名下全部病历记录与附件也会一并删除，删除后不可恢复。';
-    document.getElementById('deleteMemberNameTip').textContent = name;
+  function openDeleteConfirm(opts) {
+    state.deleteTarget = {
+      title: opts.title || '确认删除',
+      warning: opts.warning || '删除后不可恢复。',
+      phrase: opts.phrase || '',
+      action: opts.action,
+      submitting: false,
+    };
+    document.getElementById('deleteConfirmTitle').textContent = state.deleteTarget.title;
+    document.getElementById('deleteConfirmWarn').textContent = state.deleteTarget.warning;
+    document.getElementById('deleteConfirmPhrase').textContent = state.deleteTarget.phrase;
     const input = document.getElementById('deleteConfirmInput');
     input.value = '';
-    input.placeholder = '请输入成员姓名：' + name;
-    document.getElementById('deleteConfirmBtn').disabled = true;
-    document.getElementById('deleteMemberModal').classList.add('show');
+    input.placeholder = '请输入：' + state.deleteTarget.phrase;
+    const btn = document.getElementById('deleteConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = '确认删除';
+    document.getElementById('deleteConfirmModal').classList.add('show');
     input.focus();
   }
 
-  function resetDeleteMemberModal() {
+  function resetDeleteConfirmModal() {
     state.deleteTarget = null;
     const input = document.getElementById('deleteConfirmInput');
     if (input) {
@@ -1358,28 +1455,54 @@
       input.placeholder = '';
     }
     const btn = document.getElementById('deleteConfirmBtn');
-    if (btn) btn.disabled = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '确认删除';
+    }
   }
 
   function onDeleteConfirmInput() {
     const input = document.getElementById('deleteConfirmInput');
     const btn = document.getElementById('deleteConfirmBtn');
     const target = state.deleteTarget;
-    btn.disabled = !(target && target.name !== '' && input.value.trim() === target.name);
+    btn.disabled = !(target && target.phrase && input.value.trim() === target.phrase && !target.submitting);
   }
 
-  async function confirmDeleteMember() {
+  async function confirmDeleteAction() {
     const target = state.deleteTarget;
-    if (!target || document.getElementById('deleteConfirmBtn').disabled) return;
+    const input = document.getElementById('deleteConfirmInput');
+    const btn = document.getElementById('deleteConfirmBtn');
+    if (!target || !target.action || target.submitting || btn.disabled) return;
+    if (input.value.trim() !== target.phrase) return;
+    target.submitting = true;
+    btn.disabled = true;
+    btn.textContent = '删除中...';
     try {
-      await api('DELETE', '/api/v1/members/' + target.id);
-      closeModal('deleteMemberModal');
-      toast('成员已删除');
-      state.currentId = null;
-      await loadMembers();
+      await target.action();
+      closeModal('deleteConfirmModal');
     } catch (e) {
       toast(e.message, true);
+      target.submitting = false;
+      btn.textContent = '确认删除';
+      onDeleteConfirmInput();
     }
+  }
+
+  function openDeleteMemberModal() {
+    if (!state.currentId || !state.summary) return;
+    const memberId = state.currentId;
+    const name = state.summary.name || '';
+    openDeleteConfirm({
+      title: '删除成员',
+      warning: '确定删除「' + name + '」的档案吗？其名下全部病历记录与附件也会一并删除，删除后不可恢复。',
+      phrase: name,
+      action: async () => {
+        await api('DELETE', '/api/v1/members/' + memberId);
+        toast('成员已删除');
+        state.currentId = null;
+        await loadMembers();
+      },
+    });
   }
 
   // ---------- 病历 ----------
@@ -1456,11 +1579,21 @@
   }
 
   function renderRecordAttachmentChip(a) {
+    const isInvoice = a.category === 'invoice';
+    const amountText = isInvoice && a.invoice_amount !== null && a.invoice_amount !== undefined
+      ? Number(a.invoice_amount).toFixed(2) : '';
+    const amountHtml = isInvoice
+      ? '<span class="att-amount"><span class="att-amount-symbol">¥</span>' +
+        '<input class="att-amount-input" type="number" step="0.01" min="0" placeholder="金额" title="发票金额（元）" ' +
+        'data-prev="' + escapeHtml(amountText) + '" value="' + escapeHtml(amountText) + '" ' +
+        'onchange="saveInvoiceAmount(' + a.id + ', this)" onkeydown="if (event.key === \'Enter\') this.blur()" /></span>'
+      : '';
     return '<span class="att"><a href="' + escapeHtml(a.preview_url || a.download_url) + '" style="color:inherit;text-decoration:none" ' +
       'data-preview-url="' + escapeHtml(a.preview_url || '') + '" data-download-url="' + escapeHtml(a.download_url || '') + '" ' +
       'data-file-type="' + escapeHtml(a.file_type || '') + '" data-file-name="' + escapeHtml(a.file_name || '') + '" ' +
       'onclick="openAttachmentPreview(event, this)">' +
       '📎 ' + escapeHtml(a.file_name) + '（' + fileSizeText(a.file_size) + '）</a>' +
+      amountHtml +
       '<button title="删除附件" onclick="deleteAttachment(' + a.id + ')">✕</button></span>';
   }
 
@@ -1656,15 +1789,17 @@
     }
   }
 
-  async function deleteRecord(id) {
-    if (!confirm('确定删除这条病历吗？其附件也会一并删除。')) return;
-    try {
-      await api('DELETE', '/api/v1/records/' + id);
-      toast('病历已删除');
-      await loadMembers(state.currentId);
-    } catch (e) {
-      toast(e.message, true);
-    }
+  function deleteRecord(id) {
+    openDeleteConfirm({
+      title: '删除病历',
+      warning: '确定删除这条病历吗？其附件也会一并删除，删除后不可恢复。',
+      phrase: '删除病历',
+      action: async () => {
+        await api('DELETE', '/api/v1/records/' + id);
+        toast('病历已删除');
+        await loadMembers(state.currentId);
+      },
+    });
   }
 
   async function uploadToRecord(recordId, files, category) {
@@ -1700,15 +1835,48 @@
     }
   }
 
-  async function deleteAttachment(id) {
-    if (!confirm('确定删除该附件吗？')) return;
+  async function saveInvoiceAmount(id, input) {
+    const prev = input.dataset.prev || '';
+    const raw = input.value.trim();
+    let amount = null;
+    if (raw !== '') {
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) {
+        input.value = prev;
+        toast('请输入正确的发票金额', true);
+        return;
+      }
+      amount = Math.round(num * 100) / 100;
+    }
     try {
-      await api('DELETE', '/api/v1/attachments/' + id);
-      toast('附件已删除');
-      await loadRecords();
+      const updated = await api('PUT', '/api/v1/attachments/' + id + '/invoice-amount', { invoice_amount: amount });
+      const saved = updated && updated.invoice_amount !== null && updated.invoice_amount !== undefined
+        ? Number(updated.invoice_amount) : null;
+      const text = saved === null ? '' : saved.toFixed(2);
+      input.value = text;
+      input.dataset.prev = text;
+      for (const r of state.records) {
+        const att = (r.attachments || []).find(a => a.id === id);
+        if (att) att.invoice_amount = saved;
+      }
+      toast(saved === null ? '发票金额已清除' : '发票金额已保存');
     } catch (e) {
+      input.value = prev;
       toast(e.message, true);
     }
+  }
+
+  function deleteAttachment(id) {
+    openDeleteConfirm({
+      title: '删除附件',
+      warning: '确定删除该附件吗？删除后不可恢复。',
+      phrase: '删除附件',
+      action: async () => {
+        await api('DELETE', '/api/v1/attachments/' + id);
+        toast('附件已删除');
+        await loadRecords();
+      },
+    });
   }
 
   // ---------- 体检记录 ----------
@@ -1732,27 +1900,30 @@
     state.currentExam = null;
     state.checkupFilter = { abnormal: false, category: '', keyword: '' };
     state.memberIndicators = [];
-    state.abnormalResults = [];
-    state.abnormalTotal = 0;
-    state.abnormalPage = 1;
-    state.abnormalFilter = { category: '', keyword: '', exam_id: '' };
     state.trendIndicatorId = null;
     state.trendData = null;
+    state.trendFilter = { abnormalOnly: false, category: '', examId: '', keyword: '' };
+    state.trendExamIndicatorIds = {};
+    state.trendExamMemberId = null;
+    state.trendHistoryExamId = '';
     state.editingResultId = null;
     const examPanel = document.getElementById('checkupExamsPanel');
     if (!examPanel) return;
     applyCheckupSubTabUI();
     document.getElementById('checkupList').innerHTML = '';
     document.getElementById('checkupDetail').innerHTML = '<div class="empty-state" style="padding:30px 12px">请选择左侧体检记录查看指标明细。</div>';
-    document.getElementById('abnormalCategoryFilter').value = '';
-    document.getElementById('abnormalExamFilter').innerHTML = '<option value="">全部体检</option>';
-    document.getElementById('abnormalKeyword').value = '';
-    document.getElementById('abnormalResults').innerHTML = '';
-    document.getElementById('abnormalCount').textContent = '';
-    document.getElementById('abnormalPagination').innerHTML = '';
-    document.getElementById('trendIndicatorSelect').innerHTML = '';
-    document.getElementById('trendIndicatorSelect').disabled = false;
+    document.getElementById('trendOnlyAbnormal').checked = false;
+    document.getElementById('trendCategoryFilter').innerHTML = checkupCategoryOptionsHtml('');
+    document.getElementById('trendExamFilter').innerHTML = '<option value="">全部体检</option>';
+    document.getElementById('trendIndicatorSearch').value = '';
+    document.getElementById('trendIndicatorSummary').textContent = '';
+    document.getElementById('trendAbnormalCount').textContent = '0';
+    document.getElementById('trendIndicatorList').innerHTML = '';
+    document.getElementById('trendHistoryToolbar').style.display = 'none';
+    document.getElementById('trendHistoryExamFilter').innerHTML = '<option value="">全部体检</option>';
+    document.getElementById('trendHistoryCount').textContent = '';
     document.getElementById('trendContent').innerHTML = '<div class="empty-state" style="padding:30px 12px">该成员暂无可对比的体检指标。</div>';
+    applyCheckupSideUI();
   }
 
   function applyMainTabUI() {
@@ -1774,32 +1945,47 @@
     else if (tab === 'records') loadRecords();
   }
 
+  function applyCheckupSideUI() {
+    const splits = { exams: 'examSplit', trend: 'trendSplit' };
+    Object.keys(splits).forEach(k => {
+      const el = document.getElementById(splits[k]);
+      if (el) el.classList.toggle('collapsed', !!(state.sideCollapsed && state.sideCollapsed[k]));
+    });
+  }
+
+  function toggleCheckupSide(key) {
+    if (!state.sideCollapsed) state.sideCollapsed = { exams: false, trend: false };
+    state.sideCollapsed[key] = !state.sideCollapsed[key];
+    applyCheckupSideUI();
+  }
+
   function applyCheckupSubTabUI() {
-    const panels = { exams: 'checkupExamsPanel', abnormal: 'checkupAbnormalPanel', trend: 'checkupTrendPanel' };
-    const btns = { exams: 'checkupTabExams', abnormal: 'checkupTabAbnormal', trend: 'checkupTabTrend' };
+    const panels = { exams: 'checkupExamsPanel', trend: 'checkupTrendPanel' };
+    const btns = { exams: 'checkupTabExams', trend: 'checkupTabTrend' };
     Object.keys(panels).forEach(k => {
       const p = document.getElementById(panels[k]);
       const b = document.getElementById(btns[k]);
       if (p) p.style.display = state.checkupTab === k ? '' : 'none';
       if (b) b.classList.toggle('active', state.checkupTab === k);
     });
+    applyCheckupSideUI();
   }
 
-  function switchCheckupTab(tab) {
+  async function switchCheckupTab(tab) {
     state.checkupTab = tab;
     applyCheckupSubTabUI();
     if (!state.currentId) return;
     if (tab === 'exams') {
       if (!state.checkups.length || !state.currentExam) loadCheckups(state.currentExamId);
-    } else if (tab === 'abnormal') {
-      if (!state.checkups.length) {
-        loadCheckups(state.currentExamId);
-      } else {
-        populateAbnormalExamFilter();
-        loadAbnormalResults();
-      }
     } else if (tab === 'trend') {
-      loadMemberIndicators(state.trendIndicatorId);
+      const catSel = document.getElementById('trendCategoryFilter');
+      if (catSel && !catSel.options.length) catSel.innerHTML = checkupCategoryOptionsHtml('');
+      if (!state.checkups.length) {
+        await loadCheckups(state.currentExamId);
+      } else {
+        populateTrendExamFilter();
+      }
+      await loadMemberIndicators(state.trendIndicatorId);
     }
   }
 
@@ -1812,7 +1998,7 @@
       toast(e.message, true);
       return;
     }
-    populateAbnormalExamFilter();
+    populateTrendExamFilter();
     let target = null;
     const prefer = selectId !== undefined && selectId !== null ? selectId : state.currentExamId;
     if (prefer && state.checkups.some(e => e.id === prefer)) target = prefer;
@@ -1826,9 +2012,6 @@
       state.currentExamId = target;
       renderCheckupList();
       await loadExamDetail();
-    }
-    if (state.checkupTab === 'abnormal') {
-      await loadAbnormalResults();
     }
   }
 
@@ -1947,6 +2130,93 @@
     return '<span class="flag-badge flag-' + f + '">' + escapeHtml(text || CHECKUP_FLAG_TEXT[f] || f) + '</span>';
   }
 
+  const RESULT_TABLE_WIDTHS = {
+    checkupResults: [170, 115, 110, 72, 260, 180],
+    trendResults: [160, 120, 110, 72, 110, 240],
+  };
+  const RESULT_TABLE_WIDTHS_KEY = 'hm_result_col_widths_v1_';
+
+  function loadColumnWidths(key, defaults) {
+    try {
+      const raw = localStorage.getItem(RESULT_TABLE_WIDTHS_KEY + key);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length === defaults.length &&
+            arr.every(n => typeof n === 'number' && n >= 40 && n <= 900)) {
+          return arr.slice();
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return defaults.slice();
+  }
+
+  function saveColumnWidths(key, widths) {
+    try { localStorage.setItem(RESULT_TABLE_WIDTHS_KEY + key, JSON.stringify(widths)); } catch (e) { /* ignore */ }
+  }
+
+  function applyResultTableWidths(table, widths) {
+    const cols = table.querySelectorAll('colgroup col');
+    const total = widths.reduce((sum, w) => sum + w, 0);
+    widths.forEach((w, i) => { if (cols[i]) cols[i].style.width = w + 'px'; });
+    table.style.width = total + 'px';
+    table.style.minWidth = total + 'px';
+  }
+
+  function setupResizableResultTable(table, key) {
+    if (!table) return;
+    const defaults = RESULT_TABLE_WIDTHS[key];
+    if (!defaults) return;
+    if (typeof table._resizeCleanup === 'function') table._resizeCleanup();
+    const ths = Array.from(table.querySelectorAll('thead th'));
+    if (!ths.length) return;
+    let widths = loadColumnWidths(key, defaults);
+    if (widths.length !== ths.length) widths = defaults.slice();
+    let colgroup = table.querySelector('colgroup');
+    if (!colgroup) {
+      colgroup = document.createElement('colgroup');
+      table.insertBefore(colgroup, table.firstChild);
+    }
+    colgroup.innerHTML = widths.map(w => '<col style="width:' + w + 'px">').join('');
+    applyResultTableWidths(table, widths);
+    const cleanups = [];
+    ths.forEach((th, idx) => {
+      const handle = document.createElement('span');
+      handle.className = 'col-resizer';
+      handle.title = '拖动调整列宽';
+      const onDown = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        handle.classList.add('dragging');
+        document.body.classList.add('col-resizing');
+        const startX = e.clientX;
+        const startWidth = widths[idx];
+        const onMove = (ev) => {
+          widths[idx] = Math.max(50, Math.round(startWidth + ev.clientX - startX));
+          applyResultTableWidths(table, widths);
+        };
+        const onUp = () => {
+          handle.classList.remove('dragging');
+          document.body.classList.remove('col-resizing');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          saveColumnWidths(key, widths);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      };
+      handle.addEventListener('pointerdown', onDown);
+      th.appendChild(handle);
+      cleanups.push(() => handle.removeEventListener('pointerdown', onDown));
+    });
+    table._resizeCleanup = () => {
+      cleanups.forEach(fn => fn());
+      document.body.classList.remove('col-resizing');
+    };
+  }
+
   function renderCheckupResults() {
     const table = document.getElementById('checkupResults');
     if (!table) return;
@@ -1957,6 +2227,7 @@
       const hasFilter = state.checkupFilter.abnormal || state.checkupFilter.category || state.checkupFilter.keyword;
       const msg = hasFilter ? '暂无符合条件的指标结果' : '暂无指标结果，点击上方「＋ 添加指标」录入';
       table.innerHTML = head + '<tbody><tr><td colspan="6" class="empty-cell">' + msg + '</td></tr></tbody>';
+      setupResizableResultTable(table, 'checkupResults');
       return;
     }
     const rows = results.map(r => {
@@ -1973,12 +2244,13 @@
         '<td>' + flagBadge(r.abnormal_flag, r.abnormal_flag_text) + '</td>' +
         '<td class="desc-cell">' + descHtml + '</td>' +
         '<td class="ops-cell">' +
-          '<button class="btn ghost small" onclick="gotoTrend(' + r.indicator_id + ')">对比历史</button>' +
+          '<button class="btn ghost small" onclick="gotoAnalysis(' + r.indicator_id + ')">指标分析</button>' +
           '<button class="btn ghost small" onclick="openResultModal(' + r.id + ')">编辑</button>' +
           '<button class="btn danger small" onclick="deleteResult(' + r.id + ')">删除</button>' +
         '</td></tr>';
     }).join('');
     table.innerHTML = head + '<tbody>' + rows + '</tbody>';
+    setupResizableResultTable(table, 'checkupResults');
   }
 
   function applyCheckupFilter() {
@@ -2034,23 +2306,27 @@
       state.checkupTab = 'exams';
       applyCheckupSubTabUI();
       state.checkupFilter = { abnormal: false, category: '', keyword: '' };
+      state.trendExamIndicatorIds = {};
       await loadCheckups(saved && saved.id ? saved.id : Number(id));
     } catch (e) {
       toast(e.message, true);
     }
   }
 
-  async function deleteCheckup(id) {
-    if (!confirm('确定删除这条体检记录吗？其指标结果和报告附件也会一并删除。')) return;
-    try {
-      await api('DELETE', '/api/v1/checkups/' + id);
-      toast('体检记录已删除');
-      if (state.currentExamId === id) state.currentExamId = null;
-      state.memberIndicators = [];
-      await loadCheckups();
-    } catch (e) {
-      toast(e.message, true);
-    }
+  function deleteCheckup(id) {
+    openDeleteConfirm({
+      title: '删除体检记录',
+      warning: '确定删除这条体检记录吗？其指标结果和报告附件也会一并删除，删除后不可恢复。',
+      phrase: '删除体检',
+      action: async () => {
+        await api('DELETE', '/api/v1/checkups/' + id);
+        toast('体检记录已删除');
+        if (state.currentExamId === id) state.currentExamId = null;
+        state.memberIndicators = [];
+        state.trendExamIndicatorIds = {};
+        await loadCheckups();
+      },
+    });
   }
 
   async function loadAllIndicators(force) {
@@ -2139,22 +2415,26 @@
       toast(id ? '指标结果已更新' : '指标结果已添加');
       state.memberIndicators = [];
       state.allIndicators = [];
+      state.trendExamIndicatorIds = {};
       await loadCheckups(state.currentExamId);
     } catch (e) {
       toast(e.message, true);
     }
   }
 
-  async function deleteResult(id) {
-    if (!confirm('确定删除该指标结果吗？')) return;
-    try {
-      await api('DELETE', '/api/v1/checkup-results/' + id);
-      toast('指标结果已删除');
-      state.memberIndicators = [];
-      await loadCheckups(state.currentExamId);
-    } catch (e) {
-      toast(e.message, true);
-    }
+  function deleteResult(id) {
+    openDeleteConfirm({
+      title: '删除指标结果',
+      warning: '确定删除该指标结果吗？删除后不可恢复。',
+      phrase: '删除指标结果',
+      action: async () => {
+        await api('DELETE', '/api/v1/checkup-results/' + id);
+        toast('指标结果已删除');
+        state.memberIndicators = [];
+        state.trendExamIndicatorIds = {};
+        await loadCheckups(state.currentExamId);
+      },
+    });
   }
 
   async function uploadCheckupAttachment(input) {
@@ -2183,146 +2463,146 @@
     }
   }
 
-  async function deleteCheckupAttachment(id) {
-    if (!confirm('确定删除该报告附件吗？')) return;
-    try {
-      await api('DELETE', '/api/v1/checkup-attachments/' + id);
-      toast('报告附件已删除');
-      await loadCheckups(state.currentExamId);
-    } catch (e) {
-      toast(e.message, true);
-    }
+  function deleteCheckupAttachment(id) {
+    openDeleteConfirm({
+      title: '删除报告附件',
+      warning: '确定删除该报告附件吗？删除后不可恢复。',
+      phrase: '删除报告附件',
+      action: async () => {
+        await api('DELETE', '/api/v1/checkup-attachments/' + id);
+        toast('报告附件已删除');
+        await loadCheckups(state.currentExamId);
+      },
+    });
   }
 
-  function populateAbnormalExamFilter() {
-    const sel = document.getElementById('abnormalExamFilter');
+  async function ensureMemberIndicators(force) {
+    if (!state.currentId) return [];
+    if (state.memberIndicators.length && !force) return state.memberIndicators;
+    state.memberIndicators = await api('GET', '/api/v1/members/' + state.currentId + '/checkup-indicators') || [];
+    return state.memberIndicators;
+  }
+
+  function populateTrendExamFilter() {
+    const sel = document.getElementById('trendExamFilter');
     if (!sel) return;
-    const current = state.abnormalFilter.exam_id || sel.value || '';
+    const current = state.trendFilter.examId || '';
     sel.innerHTML = '<option value="">全部体检</option>' + state.checkups.map(e =>
       '<option value="' + e.id + '">' + escapeHtml(e.exam_date + ' · ' + (e.title || '体检记录')) + '</option>'
     ).join('');
     if (current && state.checkups.some(e => String(e.id) === String(current))) {
       sel.value = String(current);
-      state.abnormalFilter.exam_id = String(current);
+      state.trendFilter.examId = String(current);
     } else {
       sel.value = '';
-      state.abnormalFilter.exam_id = '';
+      state.trendFilter.examId = '';
     }
   }
 
-  function resetAbnormalAndLoad() {
-    state.abnormalFilter = {
-      category: document.getElementById('abnormalCategoryFilter').value,
-      keyword: document.getElementById('abnormalKeyword').value.trim(),
-      exam_id: document.getElementById('abnormalExamFilter').value,
-    };
-    state.abnormalPage = 1;
-    loadAbnormalResults();
-  }
-
-  function resetAbnormalFilters() {
-    document.getElementById('abnormalCategoryFilter').value = '';
-    document.getElementById('abnormalKeyword').value = '';
-    document.getElementById('abnormalExamFilter').value = '';
-    state.abnormalFilter = { category: '', keyword: '', exam_id: '' };
-    state.abnormalPage = 1;
-    loadAbnormalResults();
-  }
-
-  async function loadAbnormalResults() {
-    if (!state.currentId) return;
-    const params = new URLSearchParams();
-    params.set('abnormal', '1');
-    if (state.abnormalFilter.category) params.set('category', state.abnormalFilter.category);
-    if (state.abnormalFilter.keyword) params.set('keyword', state.abnormalFilter.keyword);
-    if (state.abnormalFilter.exam_id) params.set('exam_id', state.abnormalFilter.exam_id);
-    params.set('page', state.abnormalPage);
-    params.set('page_size', state.abnormalPageSize);
+  async function ensureTrendExamIndicators(examId) {
+    if (!examId) return { all: [], abnormal: [] };
+    if (state.trendExamMemberId !== state.currentId) {
+      state.trendExamIndicatorIds = {};
+      state.trendExamMemberId = state.currentId;
+    }
+    if (hasOwn(state.trendExamIndicatorIds, examId)) return state.trendExamIndicatorIds[examId];
     try {
-      const page = await api('GET', '/api/v1/members/' + state.currentId + '/checkup-results?' + params.toString());
-      state.abnormalResults = page.list || [];
-      state.abnormalTotal = page.total || 0;
-      renderAbnormalResults();
-      renderAbnormalPagination();
+      const exam = await api('GET', '/api/v1/checkups/' + examId);
+      const all = [];
+      const abnormal = [];
+      const abnormalSet = {};
+      (exam.results || []).forEach(r => {
+        if (all.indexOf(r.indicator_id) < 0) all.push(r.indicator_id);
+        if (['high', 'low', 'abnormal'].indexOf(r.abnormal_flag) >= 0 && !abnormalSet[r.indicator_id]) {
+          abnormalSet[r.indicator_id] = true;
+          abnormal.push(r.indicator_id);
+        }
+      });
+      const cache = { all: all, abnormal: abnormal };
+      state.trendExamIndicatorIds[examId] = cache;
+      return cache;
     } catch (e) {
       toast(e.message, true);
+      return { all: [], abnormal: [] };
     }
   }
 
-  function renderAbnormalResults() {
-    const table = document.getElementById('abnormalResults');
-    const countEl = document.getElementById('abnormalCount');
-    if (!table) return;
-    if (countEl) countEl.textContent = '共 ' + state.abnormalTotal + ' 条异常指标';
-    const head = '<thead><tr><th>体检日期 / 体检</th><th>机构</th><th>指标</th><th>结果</th><th>参考区间</th><th>状态</th><th>相关说明</th><th>操作</th></tr></thead>';
-    if (!state.abnormalResults.length) {
-      table.innerHTML = head + '<tbody><tr><td colspan="8" class="empty-cell">暂无符合条件的异常指标</td></tr></tbody>';
-      return;
-    }
-    const rows = state.abnormalResults.map(r => {
-      const descHtml = r.description
-        ? '<div class="desc-text" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description) + '</div>'
-        : '<span class="muted-text">暂无说明</span>';
-      return '<tr>' +
-        '<td>' + escapeHtml(r.exam_date) + '<div class="muted-text">' + escapeHtml(r.exam_title || '') + '</div></td>' +
-        '<td>' + escapeHtml(r.institution || '-') + '</td>' +
-        '<td><div class="ind-name">' + escapeHtml(r.name) + '</div>' + (r.indicator_code ? '<div class="ind-code">' + escapeHtml(r.indicator_code) + '</div>' : '') + '</td>' +
-        '<td class="value-cell">' + escapeHtml(r.value) + (r.unit ? ' <span class="unit">' + escapeHtml(r.unit) + '</span>' : '') +
-          (r.abnormality && r.abnormality !== r.abnormal_flag_text ? '<div class="muted-text">' + escapeHtml(r.abnormality) + '</div>' : '') + '</td>' +
-        '<td class="ref-cell">' + (r.reference_range ? escapeHtml(r.reference_range) : '-') + '</td>' +
-        '<td>' + flagBadge(r.abnormal_flag, r.abnormal_flag_text) + '</td>' +
-        '<td class="desc-cell">' + descHtml + '</td>' +
-        '<td class="ops-cell"><button class="btn ghost small" onclick="gotoTrend(' + r.indicator_id + ')">对比历史</button></td>' +
-        '</tr>';
-    }).join('');
-    table.innerHTML = head + '<tbody>' + rows + '</tbody>';
+  function getFilteredTrendIndicators() {
+    const list = state.memberIndicators || [];
+    const f = state.trendFilter || {};
+    const kw = (f.keyword || '').trim().toLowerCase();
+    const examCache = f.examId ? state.trendExamIndicatorIds[f.examId] : null;
+    const examAll = examCache ? examCache.all : null;
+    const examAbnormal = examCache ? examCache.abnormal : null;
+    return list.filter(i => {
+      if (f.examId) {
+        const allowed = examAll || [];
+        if (allowed.indexOf(i.id) < 0) return false;
+      }
+      if (f.abnormalOnly) {
+        if (f.examId) {
+          if (!examAbnormal || examAbnormal.indexOf(i.id) < 0) return false;
+        } else if (!(i.abnormal_count > 0)) {
+          return false;
+        }
+      }
+      if (f.category && (i.category || 'other') !== f.category) return false;
+      if (kw && (i.name || '').toLowerCase().indexOf(kw) < 0 && (i.code || '').toLowerCase().indexOf(kw) < 0) return false;
+      return true;
+    });
   }
 
-  function renderAbnormalPagination() {
-    const el = document.getElementById('abnormalPagination');
-    if (!el) return;
-    if (!state.abnormalTotal) { el.innerHTML = ''; return; }
-    const totalPages = Math.max(1, Math.ceil(state.abnormalTotal / state.abnormalPageSize));
-    el.innerHTML = '<button class="btn ghost small" ' + (state.abnormalPage <= 1 ? 'disabled' : '') + ' onclick="gotoAbnormalPage(' + (state.abnormalPage - 1) + ')">上一页</button>' +
-      '<span>第 ' + state.abnormalPage + ' / ' + totalPages + ' 页 · 共 ' + state.abnormalTotal + ' 条</span>' +
-      '<button class="btn ghost small" ' + (state.abnormalPage >= totalPages ? 'disabled' : '') + ' onclick="gotoAbnormalPage(' + (state.abnormalPage + 1) + ')">下一页</button>';
-  }
-
-  function gotoAbnormalPage(p) {
-    state.abnormalPage = p;
-    loadAbnormalResults();
+  function updateTrendFilterMeta() {
+    const all = state.memberIndicators || [];
+    const f = state.trendFilter || {};
+    const examCache = f.examId ? state.trendExamIndicatorIds[f.examId] : null;
+    const abnormalTotal = (f.examId && examCache)
+      ? examCache.abnormal.length
+      : all.filter(i => i.abnormal_count > 0).length;
+    const abnEl = document.getElementById('trendAbnormalCount');
+    if (abnEl) abnEl.textContent = String(abnormalTotal);
+    const summaryEl = document.getElementById('trendIndicatorSummary');
+    if (!summaryEl) return;
+    if (!all.length) { summaryEl.textContent = ''; return; }
+    const filtered = getFilteredTrendIndicators();
+    const hasFilter = !!(state.trendFilter.abnormalOnly || state.trendFilter.category || state.trendFilter.examId || (state.trendFilter.keyword || '').trim());
+    summaryEl.textContent = hasFilter
+      ? '筛选后 ' + filtered.length + ' / ' + all.length + ' 个指标'
+      : '共 ' + all.length + ' 个指标';
   }
 
   async function loadMemberIndicators(preferId) {
     if (!state.currentId) return;
     try {
-      state.memberIndicators = await api('GET', '/api/v1/members/' + state.currentId + '/checkup-indicators') || [];
+      await ensureMemberIndicators();
     } catch (e) {
       toast(e.message, true);
       return;
     }
-    populateTrendSelect(preferId);
+    if (state.trendFilter && state.trendFilter.examId) {
+      await ensureTrendExamIndicators(state.trendFilter.examId);
+    }
+    renderTrendIndicatorList(preferId);
   }
 
-  function populateTrendSelect(preferId) {
-    const sel = document.getElementById('trendIndicatorSelect');
-    const content = document.getElementById('trendContent');
-    if (!sel || !content) return;
-    const list = state.memberIndicators;
-    if (!list.length) {
-      sel.disabled = true;
-      sel.innerHTML = '<option value="">暂无可对比指标</option>';
-      content.innerHTML = '<div class="empty-state" style="padding:30px 12px">该成员暂无体检指标结果，请先在体检记录中添加指标。</div>';
-      state.trendIndicatorId = null;
-      state.trendData = null;
+  function renderTrendIndicatorItems() {
+    const box = document.getElementById('trendIndicatorList');
+    if (!box) return;
+    const all = state.memberIndicators || [];
+    if (!all.length) {
+      box.innerHTML = '<div class="muted-text" style="padding:8px 4px">暂无可对比指标</div>';
       return;
     }
-    sel.disabled = false;
+    const filtered = getFilteredTrendIndicators();
+    if (!filtered.length) {
+      box.innerHTML = '<div class="muted-text" style="padding:8px 4px">暂无符合条件的指标</div>';
+      return;
+    }
     const order = CHECKUP_CATEGORY_OPTIONS.map(([k]) => k);
     const catLabelMap = {};
     CHECKUP_CATEGORY_OPTIONS.forEach(([k, v]) => { catLabelMap[k] = v; });
     const grouped = {};
-    list.forEach(i => {
+    filtered.forEach(i => {
       const c = i.category || 'other';
       if (!grouped[c]) grouped[c] = [];
       grouped[c].push(i);
@@ -2331,36 +2611,112 @@
     Object.keys(grouped).forEach(k => { if (catKeys.indexOf(k) < 0) catKeys.push(k); });
     let html = '';
     catKeys.forEach(k => {
-      const catText = catLabelMap[k] || (list.find(i => i.category === k).category_text || k);
-      html += '<optgroup label="' + escapeHtml(catText) + '">';
+      html += '<div class="ind-filter-group-title">' + escapeHtml(catLabelMap[k] || k) + '</div>';
       grouped[k].forEach(i => {
-        let label = i.name + '（' + i.result_count + '次';
-        if (i.latest_value) label += '，最近 ' + i.latest_value + (i.unit || '');
-        label += '）';
-        html += '<option value="' + i.id + '">' + escapeHtml(label) + '</option>';
+        const active = String(state.trendIndicatorId) === String(i.id) ? ' active' : '';
+        const latestText = i.latest_value ? ('最近：' + i.latest_value + (i.unit || '')) : '';
+        const fullTitle = i.name + (latestText ? ' | ' + latestText : '');
+        let metas = '';
+        if (i.abnormal_count > 0) metas += '<span class="ind-filter-meta abnormal">异常 ' + i.abnormal_count + ' 次</span>';
+        metas += '<span class="ind-filter-meta">' + i.result_count + ' 次</span>';
+        html += '<div class="ind-filter-item' + active + '" onclick="selectTrendIndicator(' + i.id + ')" title="' + escapeHtml(fullTitle) + '">' +
+          '<span class="ind-filter-main">' +
+            '<span class="ind-filter-name" title="' + escapeHtml(i.name) + '">' + escapeHtml(i.name) + '</span>' +
+            (latestText ? '<span class="ind-filter-latest" title="' + escapeHtml(latestText) + '">' + escapeHtml(latestText) + '</span>' : '') +
+          '</span>' +
+          '<span class="ind-filter-badges">' + metas + '</span></div>';
       });
-      html += '</optgroup>';
     });
-    sel.innerHTML = html;
+    box.innerHTML = html;
+  }
+
+  function hideTrendHistoryToolbar() {
+    const bar = document.getElementById('trendHistoryToolbar');
+    if (bar) bar.style.display = 'none';
+  }
+
+  function renderTrendIndicatorList(preferId) {
+    const content = document.getElementById('trendContent');
+    const all = state.memberIndicators || [];
+    updateTrendFilterMeta();
+    renderTrendIndicatorItems();
+    if (!all.length) {
+      if (content) {
+        content.innerHTML = '<div class="empty-state" style="padding:30px 12px">该成员暂无体检指标结果，请先在体检记录中添加指标。</div>';
+      }
+      state.trendIndicatorId = null;
+      state.trendData = null;
+      hideTrendHistoryToolbar();
+      return;
+    }
+    const filtered = getFilteredTrendIndicators();
+    if (!filtered.length) {
+      if (content) {
+        content.innerHTML = '<div class="empty-state" style="padding:30px 12px">暂无符合筛选条件的指标。</div>';
+      }
+      state.trendIndicatorId = null;
+      state.trendData = null;
+      hideTrendHistoryToolbar();
+      return;
+    }
     let target = null;
-    if (preferId && list.some(i => i.id === preferId)) target = preferId;
-    if (!target && state.trendIndicatorId && list.some(i => i.id === state.trendIndicatorId)) target = state.trendIndicatorId;
-    if (!target) target = list[0].id;
-    sel.value = String(target);
+    const pid = Number(preferId);
+    if (pid && filtered.some(i => i.id === pid)) target = pid;
+    if (!target && state.trendIndicatorId && filtered.some(i => i.id === state.trendIndicatorId)) target = state.trendIndicatorId;
+    if (!target) target = filtered[0].id;
     state.trendIndicatorId = target;
+    renderTrendIndicatorItems();
     loadTrend(target);
   }
 
-  function onTrendIndicatorChange() {
-    const id = Number(document.getElementById('trendIndicatorSelect').value);
-    if (!id) return;
-    state.trendIndicatorId = id;
-    loadTrend(id);
+  function selectTrendIndicator(id) {
+    const indicatorId = Number(id);
+    if (!indicatorId) return;
+    state.trendIndicatorId = indicatorId;
+    renderTrendIndicatorItems();
+    loadTrend(indicatorId);
   }
 
-  function gotoTrend(indicatorId) {
-    state.trendIndicatorId = indicatorId;
+  function gotoAnalysis(indicatorId) {
+    state.trendIndicatorId = Number(indicatorId) || null;
+    state.trendFilter = { abnormalOnly: false, category: '', examId: '', keyword: '' };
+    const abn = document.getElementById('trendOnlyAbnormal');
+    if (abn) abn.checked = false;
+    const cat = document.getElementById('trendCategoryFilter');
+    if (cat) cat.value = '';
+    const exam = document.getElementById('trendExamFilter');
+    if (exam) exam.value = '';
+    const kw = document.getElementById('trendIndicatorSearch');
+    if (kw) kw.value = '';
     switchCheckupTab('trend');
+  }
+
+  function onTrendSearchInput() {
+    state.trendFilter.keyword = document.getElementById('trendIndicatorSearch').value || '';
+    updateTrendFilterMeta();
+    renderTrendIndicatorItems();
+  }
+
+  async function onTrendFilterChange() {
+    const abn = document.getElementById('trendOnlyAbnormal');
+    const cat = document.getElementById('trendCategoryFilter');
+    const exam = document.getElementById('trendExamFilter');
+    state.trendFilter = {
+      abnormalOnly: !!(abn && abn.checked),
+      category: cat ? cat.value : '',
+      examId: exam ? exam.value : '',
+      keyword: state.trendFilter.keyword || '',
+    };
+    if (state.trendFilter.examId) {
+      await ensureTrendExamIndicators(state.trendFilter.examId);
+    }
+    renderTrendIndicatorList(state.trendIndicatorId);
+  }
+
+  function onTrendHistoryFilterChange() {
+    const sel = document.getElementById('trendHistoryExamFilter');
+    state.trendHistoryExamId = sel ? sel.value : '';
+    renderTrend();
   }
 
   async function loadTrend(indicatorId) {
@@ -2482,21 +2838,54 @@
     if (!box) return;
     const d = state.trendData;
     if (!d) {
+      hideTrendHistoryToolbar();
       box.innerHTML = '<div class="empty-state" style="padding:30px 12px">请选择指标查看历史对比。</div>';
       return;
     }
     const ind = d.indicator || {};
-    const points = d.points || [];
+    const allPoints = d.points || [];
+    const examMap = {};
+    const examOptions = [];
+    allPoints.forEach(p => {
+      const key = String(p.exam_id || '');
+      if (!key || examMap[key]) return;
+      examMap[key] = true;
+      examOptions.push({ id: key, label: (p.exam_date || '') + ' · ' + (p.exam_title || '体检记录') });
+    });
+    const sel = document.getElementById('trendHistoryExamFilter');
+    if (sel) {
+      sel.innerHTML = '<option value="">全部体检</option>' + examOptions.map(o =>
+        '<option value="' + escapeHtml(o.id) + '">' + escapeHtml(o.label) + '</option>'
+      ).join('');
+      if (state.trendHistoryExamId && examMap[String(state.trendHistoryExamId)]) {
+        sel.value = String(state.trendHistoryExamId);
+      } else {
+        state.trendHistoryExamId = '';
+        sel.value = '';
+      }
+    }
+    const toolbar = document.getElementById('trendHistoryToolbar');
+    if (toolbar) toolbar.style.display = '';
+    const points = allPoints.filter(p => !state.trendHistoryExamId || String(p.exam_id) === String(state.trendHistoryExamId));
+    const countEl = document.getElementById('trendHistoryCount');
+    if (countEl) {
+      countEl.textContent = state.trendHistoryExamId
+        ? '筛选后 ' + points.length + ' / ' + allPoints.length + ' 条'
+        : '共 ' + allPoints.length + ' 条记录';
+    }
+    const abnormalCnt = allPoints.filter(p => p.abnormal_flag === 'high' || p.abnormal_flag === 'low' || p.abnormal_flag === 'abnormal').length;
     const meta = [];
     if (ind.category_text) meta.push('分类：' + ind.category_text);
     if (ind.unit) meta.push('单位：' + ind.unit);
     if (ind.reference_text) meta.push('参考区间：' + ind.reference_text);
-    if (points.length) meta.push('记录 ' + points.length + ' 次');
+    if (allPoints.length) meta.push('记录 ' + allPoints.length + ' 次');
+    if (abnormalCnt > 0) meta.push('历史异常 ' + abnormalCnt + ' 次');
     const desc = ind.description ? escapeHtml(ind.description) : '<span class="muted-text">暂无说明，可点击右侧「编辑说明」补充。</span>';
     const chart = renderTrendChart(points, ind);
     const legend = chart
       ? '<div class="trend-legend"><span><i style="background:#0f766e"></i>正常</span><span><i style="background:#dc2626"></i>偏高 / 异常</span><span><i style="background:#2563eb"></i>偏低</span><span>浅色区域为参考区间</span></div>'
       : '';
+    const emptyText = state.trendHistoryExamId ? '该体检暂无此指标的检测结果' : '该指标暂无历史检测结果';
     const bodyRows = points.length ? points.map(p => {
       const valueCell = escapeHtml(p.value) + (p.unit ? ' <span class="unit">' + escapeHtml(p.unit) + '</span>' : '');
       return '<tr>' +
@@ -2507,7 +2896,7 @@
         '<td>' + escapeHtml(changeText(p)) + '</td>' +
         '<td class="desc-cell">' + (p.abnormality ? escapeHtml(p.abnormality) : '<span class="muted-text">-</span>') + '</td>' +
         '</tr>';
-    }).join('') : '<tr><td colspan="6" class="empty-cell">该指标暂无历史检测结果</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty-cell">' + emptyText + '</td></tr>';
     box.innerHTML = `
       <div class="trend-card">
         <div class="trend-head">
@@ -2521,13 +2910,14 @@
         </div>
         ${chart ? '<div class="trend-chart">' + chart + '</div>' + legend : ''}
         <div class="result-table-wrap">
-          <table class="result-table">
+          <table class="result-table" id="trendResults">
             <thead><tr><th>体检日期 / 机构</th><th>结果</th><th>参考区间</th><th>状态</th><th>较上次变化</th><th>异常描述</th></tr></thead>
             <tbody>${bodyRows}</tbody>
           </table>
         </div>
       </div>
     `;
+    setupResizableResultTable(document.getElementById('trendResults'), 'trendResults');
   }
 
   async function editIndicatorDescription() {
@@ -2752,8 +3142,8 @@
       resetPreviewViewState();
       document.getElementById('previewBody').innerHTML = '';
     }
-    if (id === 'deleteMemberModal') {
-      resetDeleteMemberModal();
+    if (id === 'deleteConfirmModal') {
+      resetDeleteConfirmModal();
     }
   }
 

@@ -27,6 +27,14 @@ func (r *AttachmentRepository) FindByID(id uint) (*model.Attachment, error) {
 	return &att, nil
 }
 
+func (r *AttachmentRepository) UpdateInvoiceAmount(id uint, amount *float64) error {
+	var val any
+	if amount != nil {
+		val = *amount
+	}
+	return r.db.Model(&model.Attachment{}).Where("id = ?", id).Update("invoice_amount", val).Error
+}
+
 func (r *AttachmentRepository) Delete(att *model.Attachment) error {
 	return r.db.Delete(att).Error
 }
