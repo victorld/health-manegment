@@ -10,4 +10,8 @@ bin/
 .screenshots/
 scripts/import_records.py
 scripts/import_checkups.py
+scripts/import_checkups_xuanyuhong.py
 __pycache__/
+
+# 本地 AGENTS.md 含真实成员信息与本机数据源路径，仅本地保留
+AGENTS.md

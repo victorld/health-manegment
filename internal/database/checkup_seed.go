@@ -58,6 +58,9 @@ var checkupIndicatorSeeds = []checkupIndicatorSeed{
 	{"tp", "总蛋白", model.CheckupCatBiochem, "g/L", pf(65), pf(85), "65—85", "总蛋白由白蛋白和球蛋白组成，反映营养状态与肝脏合成功能；异常时需结合白蛋白及球蛋白分析。", 213},
 	{"alb", "白蛋白", model.CheckupCatBiochem, "g/L", pf(40), pf(55), "40—55", "白蛋白由肝脏合成，用于评估营养状态与肝功能；偏低可见于营养不良、肝病、肾病丢失等。", 214},
 	{"tbil", "总胆红素", model.CheckupCatBiochem, "μmol/L", pf(3.4), pf(20.5), "3.4—20.5", "总胆红素升高可见于肝胆疾病、溶血或体质性黄疸；轻度升高需结合直接/间接胆红素判断。", 215},
+	{"dbil", "直接胆红素", model.CheckupCatBiochem, "μmol/L", nil, pf(10), "0—10", "直接胆红素升高多见于胆道梗阻、胆汁淤积或肝细胞性黄疸，建议结合总胆红素、间接胆红素及肝胆影像评估。", 216},
+	{"ibil", "间接胆红素", model.CheckupCatBiochem, "μmol/L", nil, nil, "", "间接胆红素升高可见于溶血性疾病、Gilbert 综合征等，建议结合血常规、网织红细胞及肝功能复查。", 217},
+	{"hba1c", "糖化血红蛋白", model.CheckupCatBiochem, "%", pf(4.0), pf(6.0), "4.0—6.0", "糖化血红蛋白反映近 2—3 个月平均血糖水平，升高提示血糖控制不佳或糖尿病风险，建议结合空腹血糖及内分泌科评估。", 228},
 	{"tc", "总胆固醇（TC）", model.CheckupCatBiochem, "mmol/L", nil, pf(5.2), "0—5.2", "总胆固醇升高是动脉粥样硬化与心脑血管疾病的危险因素，与高脂饮食、肥胖、缺乏运动、遗传有关。建议减少饱和脂肪和反式脂肪摄入，增加膳食纤维与运动，必要时内科评估是否需要调脂治疗。", 220},
 	{"tg", "甘油三酯（TG）", model.CheckupCatBiochem, "mmol/L", nil, pf(1.7), "0—1.7", "甘油三酯升高常见于高糖高脂饮食、饮酒、肥胖、缺乏运动及代谢综合征，明显升高还会增加胰腺炎风险。建议控制精制糖与酒精摄入、减重、规律有氧运动，复查血脂。", 221},
 	{"hdl_c", "高密度脂蛋白胆固醇（HDL-C）", model.CheckupCatBiochem, "mmol/L", pf(1.04), nil, "≥1.04", "HDL-C 被称为“好胆固醇”，有助于清除多余胆固醇，偏低是心血管风险因素，常见于缺乏运动、吸烟、肥胖、高甘油三酯血症。建议规律有氧运动、戒烟、控制体重；对抗氧化与血管保护有益。", 222},
@@ -72,6 +75,11 @@ var checkupIndicatorSeeds = []checkupIndicatorSeed{
 	{"urine_glu", "尿糖（GLU）", model.CheckupCatUrine, "", nil, nil, "阴性", "尿糖阳性常见于血糖明显升高（如糖尿病）、肾性糖尿或短时间大量摄入糖分，建议检测空腹血糖及糖化血红蛋白。", 311},
 	{"urine_bld", "尿潜血（BLD）", model.CheckupCatUrine, "", nil, nil, "阴性", "尿潜血阳性可见于泌尿系结石、感染、剧烈运动、月经污染或肾脏疾病，建议复查尿常规并结合泌尿系超声评估。", 312},
 	{"urine_leu", "白细胞（LEU）", model.CheckupCatUrine, "", nil, nil, "阴性", "尿白细胞阳性常提示泌尿系统感染或炎症，需结合尿频、尿急、尿痛等症状及尿培养判断。", 313},
+	{"urine_cast", "尿沉渣管型", model.CheckupCatUrine, "个/LP", nil, nil, "0", "尿沉渣管型正常一般无或偶见透明管型，增多可见于肾脏疾病或尿液浓缩，需结合尿蛋白及肾功能判断。", 314},
+	{"urine_epithelial", "尿沉渣上皮细胞", model.CheckupCatUrine, "/HP", nil, pf(5), "0—5 /HP", "尿沉渣上皮细胞少量可见于正常，明显增多可能提示尿路感染或标本污染，建议复查尿常规。", 315},
+	{"urine_crystal", "尿沉渣无机盐类", model.CheckupCatUrine, "/HP", nil, nil, "阴性", "尿沉渣无机盐类结晶少量常见于饮水少或饮食因素，反复增多需结合尿酸、尿液酸碱度及结石风险综合评估。", 316},
+	{"urine_rbc", "尿镜检红细胞", model.CheckupCatUrine, "/HP", nil, pf(3), "0—3 /HP", "尿镜检红细胞增多可见于泌尿系结石、感染、剧烈运动、月经污染或肾脏疾病，建议复查尿常规并结合泌尿系超声评估。", 317},
+	{"urine_wbc", "尿镜检白细胞", model.CheckupCatUrine, "/HP", nil, pf(5), "0—5 /HP", "尿镜检白细胞增多常提示泌尿系统感染或炎症，需结合尿频、尿急、尿痛等症状及尿培养判断。", 318},
 
 	// 肿瘤标志物
 	{"afp", "甲胎蛋白（AFP）", model.CheckupCatTumor, "ng/mL", nil, pf(7), "0—7", "AFP 主要用于肝癌高危人群筛查及辅助诊断，轻度升高也可见于肝炎、肝硬化活动期。建议结合腹部超声和肝功能复查；持续升高需肝病科进一步检查。", 410},
@@ -91,6 +99,7 @@ var checkupIndicatorSeeds = []checkupIndicatorSeed{
 	{"ecg", "心电图", model.CheckupCatCardio, "", nil, nil, "正常心电图", "心电图用于筛查心律失常、心肌缺血、传导异常等。报告异常（如 ST-T 改变、传导阻滞、电轴偏移）建议结合症状心内科复查心电图、必要时心脏超声或动态心电图评估。", 518},
 	{"clinical_findings", "临床检查异常发现", model.CheckupCatClinical, "", nil, nil, "未见明显异常", "内外科、眼科、口腔科等常规体格检查发现，如屈光不正、咽部充血、淋巴结或甲状腺触诊异常等，建议结合专科意见及随访复查。", 610},
 	{"other_findings", "其他检查异常", model.CheckupCatOther, "", nil, nil, "未见明显异常", "其他检查发现的异常，建议结合报告原件的检查所见与医生建议进一步复查或专科就诊。", 710},
+	{"subhealth", "亚健康检测", model.CheckupCatOther, "", nil, nil, "尚可", "亚健康检测用于评估疲劳等亚健康状态，轻度或中度疲劳反应建议劳逸结合、规律作息、保证睡眠，必要时专科就诊复查。", 711},
 }
 
 // ensureCheckupIndicators 幂等播种体检指标字典，已存在的指标不覆盖

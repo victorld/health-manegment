@@ -14,14 +14,23 @@ import (
 )
 
 var (
-	rangeSepRe     = regexp.MustCompile(`^\s*(-?\d+(?:\.\d+)?)\s*(?:—|–|−|~|～|至|到|-)\s*(-?\d+(?:\.\d+)?)\s*$`)
-	rangeUpperRe   = regexp.MustCompile(`^\s*(?:<|≤|<=)\s*(-?\d+(?:\.\d+)?)\s*$`)
+	multiDashRe    = regexp.MustCompile(`[—–−~～-]{2,}`)
+	rangeSepRe     = regexp.MustCompile(`^\s*(-?\d+(?:\.\d+)?)\s*(?:—|–|−|~|～|至|到|-)\s*(-?\d+(?:\.\d+)?)\s*(?:/\s*[A-Za-z]+)?\s*$`)
+	rangeUpperRe   = regexp.MustCompile(`^\s*(?:<|≤|<=|—)\s*(-?\d+(?:\.\d+)?)\s*$`)
 	rangeLowerRe   = regexp.MustCompile(`^\s*(?:>|≥|>=)\s*(-?\d+(?:\.\d+)?)\s*$`)
-	normalTextKeys = []string{"阴性", "neg", "正常", "未见异常", "未见明显异常", "无特殊", "无异常", "正常心电图", "齐"}
+	rangeExactRe   = regexp.MustCompile(`^\s*(-?\d+(?:\.\d+)?)\s*$`)
+	valueRangeRe   = regexp.MustCompile(`^\s*(-?\d+(?:\.\d+)?)\s*(?:—|–|−|~|～|-)\s*(-?\d+(?:\.\d+)?)\s*$`)
+	normalTextKeys = []string{"阴性", "neg", "正常", "未见异常", "未见明显异常", "无特殊", "无异常", "正常心电图", "齐", "尚可"}
+	normalTextPhrases = []string{
+		"未见明显异常", "未见异常", "无异常", "形态大小正常", "回声均匀", "正常范围", "大致正常",
+	}
 	abnormalTextKeywords = []string{
 		"异常", "阳性", "增高", "偏高", "升高", "降低", "偏低", "脂肪肝", "结节", "斑块", "增厚", "增宽",
-		"囊肿", "息肉", "结石", "钙化", "转位", "屈光不正", "回声不均", "回声欠匀", "欠光滑", "肿大", "肥大",
-		"密度不均", "低密度影", "血管瘤", "肺结节", "磨玻璃", "钙化灶", "积液", "反流", "膨出", "突出",
+		"囊肿", "息肉", "结石", "钙化", "转位", "屈光不正", "回声不均", "回声欠匀", "回声欠均", "欠均匀",
+		"欠光滑", "肿大", "肥大", "密度不均", "低密度影", "血管瘤", "肺结节", "磨玻璃", "钙化灶", "积液",
+		"反流", "膨出", "突出", "弥漫性病变", "增生", "侧弯", "骨质增生", "低平", "倒置", "压低",
+		"T波改变", "右偏", "左偏", "电轴", "ST-T", "早搏", "肌瘤", "紊乱", "分布不均",
+		"异位", "接触性出血", "结晶", "炎症反应", "ASC-US", "非典型鳞状细胞", "疲劳反应",
 	}
 )
 
@@ -52,12 +61,13 @@ func normalizeValueText(value string) string {
 	return strings.TrimSpace(s)
 }
 
-// parseReferenceRange 解析参考区间，支持区间、上限（< / ≤）、下限（> / ≥）
+// parseReferenceRange 解析参考区间，支持区间、上限（< / ≤ / —）、下限（> / ≥）、单值参考
 func parseReferenceRange(ref string) (min, max *float64) {
 	s := strings.TrimSpace(ref)
 	if s == "" {
 		return nil, nil
 	}
+	s = multiDashRe.ReplaceAllString(s, "—")
 	if m := rangeSepRe.FindStringSubmatch(s); m != nil {
 		lo, err1 := strconv.ParseFloat(m[1], 64)
 		hi, err2 := strconv.ParseFloat(m[2], 64)
@@ -78,6 +88,12 @@ func parseReferenceRange(ref string) (min, max *float64) {
 		lo, err := strconv.ParseFloat(m[1], 64)
 		if err == nil {
 			return &lo, nil
+		}
+	}
+	if m := rangeExactRe.FindStringSubmatch(s); m != nil {
+		v, err := strconv.ParseFloat(m[1], 64)
+		if err == nil {
+			return &v, &v
 		}
 	}
 	return nil, nil
@@ -118,8 +134,67 @@ func normalizeCheckupCategory(category, fallback string) (string, error) {
 	return category, nil
 }
 
-// inferAbnormalFlag 按“显式指定 > 数值参考区间 > 提示/描述 > 文本关键词 > 未判定”推断异常标记
-func inferAbnormalFlag(value string, numeric *float64, ref string, abnormality string, explicit string) string {
+// isHBsAbIndicator 判断是否为乙肝表面抗体指标（保护性抗体，阳性属于正常）
+func isHBsAbIndicator(name string) bool {
+	n := strings.TrimSpace(name)
+	return strings.Contains(n, "乙型肝炎病毒表面抗体") || strings.Contains(n, "乙肝表面抗体")
+}
+
+// classifyValueRange 按参考区间判定范围型结果（如 "4-6"）的异常方向
+func classifyValueRange(valText, ref string) string {
+	m := valueRangeRe.FindStringSubmatch(strings.TrimSpace(valText))
+	if m == nil {
+		return ""
+	}
+	lo, err1 := strconv.ParseFloat(m[1], 64)
+	hi, err2 := strconv.ParseFloat(m[2], 64)
+	if err1 != nil || err2 != nil {
+		return ""
+	}
+	if lo > hi {
+		lo, hi = hi, lo
+	}
+	min, max := parseReferenceRange(ref)
+	if min == nil && max == nil {
+		return ""
+	}
+	if max != nil && hi > *max {
+		return model.IndicatorHigh
+	}
+	if min != nil && lo < *min {
+		return model.IndicatorLow
+	}
+	return model.IndicatorNormal
+}
+
+// classifyQualitativeNegative 参考区间为阴性时的定性/数值结果判定
+func classifyQualitativeNegative(valText, ref string) string {
+	if !strings.Contains(strings.TrimSpace(ref), "阴性") {
+		return ""
+	}
+	v := strings.TrimSpace(valText)
+	lower := strings.ToLower(v)
+	switch lower {
+	case "", "阴性", "neg", "-", "(-)", "（-）", "0":
+		if lower == "" {
+			return ""
+		}
+		return model.IndicatorNormal
+	}
+	if strings.ContainsAny(v, "+") || containsAny(lower, []string{"阳性", "pos"}) {
+		return model.IndicatorAbnormal
+	}
+	if f, err := strconv.ParseFloat(v, 64); err == nil {
+		if f > 0 {
+			return model.IndicatorAbnormal
+		}
+		return model.IndicatorNormal
+	}
+	return ""
+}
+
+// inferAbnormalFlag 按“显式指定 > 指标特例 > 数值参考区间 > 提示/描述 > 文本关键词 > 未判定”推断异常标记
+func inferAbnormalFlag(itemName string, value string, numeric *float64, ref string, abnormality string, explicit string) string {
 	explicit = strings.TrimSpace(explicit)
 	if explicit != "" && isValidAbnormalFlag(explicit) {
 		return explicit
@@ -129,6 +204,9 @@ func inferAbnormalFlag(value string, numeric *float64, ref string, abnormality s
 	lowerVal := strings.ToLower(valText)
 	lowerAbn := strings.ToLower(abn)
 
+	if isHBsAbIndicator(itemName) && strings.Contains(valText, "阳性") {
+		return model.IndicatorNormal
+	}
 	if numeric != nil {
 		min, max := parseReferenceRange(ref)
 		if min != nil || max != nil {
@@ -139,6 +217,14 @@ func inferAbnormalFlag(value string, numeric *float64, ref string, abnormality s
 				return model.IndicatorLow
 			}
 			return model.IndicatorNormal
+		}
+	}
+	if flag := classifyValueRange(valText, ref); flag != "" {
+		return flag
+	}
+	if abn == "" {
+		if flag := classifyQualitativeNegative(valText, ref); flag != "" {
+			return flag
 		}
 	}
 	if strings.ContainsAny(abn, "↑⬆") || containsAny(abn, []string{"增高", "偏高", "升高"}) ||
@@ -152,18 +238,31 @@ func inferAbnormalFlag(value string, numeric *float64, ref string, abnormality s
 	if abn != "" && containsAny(lowerAbn, []string{"阳性", "异常", "pos"}) {
 		return model.IndicatorAbnormal
 	}
+	strippedVal := valText
+	hasNormalPhrase := false
+	for _, p := range normalTextPhrases {
+		if strings.Contains(strippedVal, p) {
+			hasNormalPhrase = true
+			strippedVal = strings.ReplaceAll(strippedVal, p, "")
+		}
+	}
+	if containsAny(strippedVal, abnormalTextKeywords) || containsAny(abn, abnormalTextKeywords) {
+		return model.IndicatorAbnormal
+	}
 	for _, k := range normalTextKeys {
 		if lowerVal == k {
 			return model.IndicatorNormal
 		}
 	}
-	if containsAny(valText, []string{"未见", "无异常"}) && !containsAny(valText, abnormalTextKeywords) {
+	if hasNormalPhrase {
 		return model.IndicatorNormal
 	}
-	if containsAny(valText, abnormalTextKeywords) || containsAny(abn, abnormalTextKeywords) {
-		return model.IndicatorAbnormal
-	}
 	return model.IndicatorUnknown
+}
+
+// RecomputeAbnormalFlag 按后端统一规则重新计算指标异常标记（忽略显式人工标记）
+func RecomputeAbnormalFlag(itemName, value string, numeric *float64, ref, abnormality string) string {
+	return inferAbnormalFlag(itemName, value, numeric, ref, abnormality, "")
 }
 
 // customIndicatorCode 为未入库的新指标生成稳定编码

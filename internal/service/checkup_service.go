@@ -298,7 +298,7 @@ func (s *CheckupService) buildNewResult(memberID uint, in CheckupResultInput, so
 	if abn == "" && hint != "" {
 		abn = formatIndicatorFlag(hint)
 	}
-	flag := inferAbnormalFlag(value, numeric, ref, abn, explicitFlag)
+	flag := inferAbnormalFlag(name, value, numeric, ref, abn, explicitFlag)
 	cat, err := normalizeCheckupCategory(categoryIn, ind.Category)
 	if err != nil {
 		return model.CheckupResult{}, nil, err
@@ -800,10 +800,10 @@ func (s *CheckupService) UpdateResult(id uint, in CheckupResultUpdateInput) (*Ch
 		if flag != "" {
 			res.AbnormalFlag = flag
 		} else {
-			res.AbnormalFlag = inferAbnormalFlag(res.ValueText, res.ValueNumeric, res.ReferenceRange, res.Abnormality, "")
+			res.AbnormalFlag = inferAbnormalFlag(res.ItemName, res.ValueText, res.ValueNumeric, res.ReferenceRange, res.Abnormality, "")
 		}
 	} else if recomputeFlag {
-		res.AbnormalFlag = inferAbnormalFlag(res.ValueText, res.ValueNumeric, res.ReferenceRange, res.Abnormality, "")
+		res.AbnormalFlag = inferAbnormalFlag(res.ItemName, res.ValueText, res.ValueNumeric, res.ReferenceRange, res.Abnormality, "")
 	}
 	if res.AbnormalFlag == "" {
 		res.AbnormalFlag = model.IndicatorUnknown
